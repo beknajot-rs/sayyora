@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bizning Sayyoramiz</title>
+<title>Bemunora</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -36,6 +36,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-o
 .box input{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);padding:0 14px;font-size:16px;outline:none}
 .box input:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(255,143,163,.25)}
 .err{color:#ffb9b9;font-size:14px;min-height:21px;margin:10px 0 0}
+.err.ok{color:#cfe9c4}
 .go{margin-top:8px;width:100%;height:52px;border:0;border-radius:999px;background:var(--rose);color:#2b0f1b;font-weight:700;font-size:17px;cursor:pointer}
 .go:disabled{opacity:.6;cursor:wait}
 .note{font-size:13px;color:var(--soft);margin:14px 0 0}
@@ -53,17 +54,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-o
       <circle cx="60" cy="17" r="6" fill="#ff8fa3"/><circle cx="60" cy="17" r="2.6" fill="#e3304e"/>
       <circle cx="18" cy="14" r="1.8" fill="#fff"/><circle cx="100" cy="24" r="1.3" fill="#fff"/><circle cx="106" cy="8" r="2" fill="#ffe7a3"/><circle cx="30" cy="34" r="1" fill="#fff"/>
     </svg>
-    <h1>Bizning Sayyoramiz</h1>
-    <p class="lead">Koinotning bir chekkasida, faqat ikki kishi uchun.</p>
-    <label for="em">Elektron pochta</label>
-    <input id="em" type="email" autocomplete="username" inputmode="email" spellcheck="false">
+    <h1>Bemunora</h1>
+    <p class="lead">Koinotning bir chekkasidagi kichkina sayyora. Faqat ikki kishi uchun.</p>
+    <label for="em">Login</label>
+    <input id="em" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Munisxon yoki Behruz">
     <label for="pw">Parol</label>
     <input id="pw" type="password" autocomplete="current-password">
+    <div id="pw2w" hidden><label for="pw2">Parolni yana bir marta yozing</label><input id="pw2" type="password" autocomplete="new-password"></div>
     <p class="err" id="err" role="alert"></p>
     <button class="go" id="go" type="submit" disabled>Sayyora tayyorlanmoqda…</button>
     <button class="ghost demo" id="demoGo" type="button" hidden disabled>Parolsiz kirish (sinov rejimi)</button>
-    <div class="authx" id="authx" hidden><button type="button" class="lnk" id="aMode">Hisob ochish</button><button type="button" class="lnk" id="aForgot">Parolni unutdim</button></div>
-    <p class="note" id="note" hidden>Sinov rejimi: hozircha istalgan email va parol bilan kirasiz. Haqiqiy kirish Firebase ulanganda ishlaydi.</p>
+    <p class="note" id="note" hidden>Sinov rejimi: istalgan login va parol bilan kirasiz. Haqiqiy kirish Firebase ulanganda ishlaydi.</p>
   </form>
 </div>
 
@@ -99,7 +100,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-o
 </style>
 <div class="hud" id="hud">
   <div class="top">
-    <div class="brand">Bizning Sayyoramiz<small id="hello"></small></div>
+    <div class="brand">Bemunora<small id="hello"></small></div>
     <div class="tools">
       <button class="ib" id="bWard" aria-label="Garderob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6.5a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9V10l8.2 5.4a1.4 1.4 0 0 1-.8 2.6H4.6a1.4 1.4 0 0 1-.8-2.6L12 10"/></svg><span>Garderob</span></button>
       <button class="ib" id="bChat" aria-label="Yozishma" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-11.1 6.6L4 20.5l1.4-4.6A7.5 7.5 0 1 1 20 12.5z"/></svg><span>Yozishma</span><b class="badge" id="chBadge" hidden>0</b></button>
@@ -477,7 +478,7 @@ const FIREBASE_CDN = 'https://www.gstatic.com/firebasejs/10.12.2/';
 // claude.ai ichida tashqi serverlarga ulanib bo'lmaydi: u yerda sayt sinov rejimida ochiladi
 const FB = FIREBASE_CONFIG && !/claudeusercontent\.com$/.test(location.hostname) ? FIREBASE_CONFIG : null;
 
-const LINES = ['Bu sayyora bor, lekin uni hech kim topa olmaydi.', 'Faqat biz ikkimiz.'];
+const LINES = ['Bemunora bor, lekin uni hech kim topa olmaydi.', 'Faqat biz ikkimiz.'];
 
 const PLACES = [
   { id: 'butun', name: 'Butun sayyora' },
@@ -1903,7 +1904,14 @@ const form = $('#login'), emIn = $('#em'), pwIn = $('#pw'), errEl = $('#err'), g
 try { const e = localStorage.getItem('sayyora-email'); if (e) emIn.value = e; } catch (e) { /* bo'sh */ }
 if (!FB) $('#note').hidden = false;
 
-let fbAuth = null, fbMod = null, fbReady = null, signUp = false;
+let fbAuth = null, fbMod = null, fbReady = null;
+// Sayyoraga faqat ikki login kiradi. Firebase ichida ular email ko'rinishida saqlanadi (xat yuborilmaydi)
+const LOGINS = { munisxon: { slot: 'a', role: 'ayol', name: 'Munisxon' }, behruz: { slot: 'b', role: 'erkak', name: 'Behruz' } };
+const loginOf = (v) => String(v || '').trim().toLowerCase().replace(/@.*$/, '');
+const emailOf = (l) => l + '@bemunora.app';
+const nameOf = (email) => (LOGINS[loginOf(email)] || {}).name || String(email || '');
+// Firebase parolni kamida 6 belgi talab qiladi, shuning uchun kiritilgan parol oldiga sayyora nomi qo'shiladi
+const fbPass = (p) => 'bemunora-' + p;
 // Juft bilan bog'lanish holati (Firebase Realtime Database)
 const NET = { on: false, uid: null, mateUid: null, cfgMate: null, D: null, db: null, offs: [], last: 0, lastStr: '', mateOn: false, rem: null,
   chat: [], unread: 0, letters: new Map(), arts: null, books: null, seen: {}, pending: null, bubble: '', bubbleT: 0 };
@@ -1915,50 +1923,73 @@ function fbInit() {
   });
   return fbReady;
 }
-async function signIn(email, pass, create) {
-  if (!FB) return { email, demo: true };
+async function signIn(login, pass, create) {
+  if (!FB) return { email: login, demo: true };
   await fbInit();
-  const cred = create ? await fbMod.createUserWithEmailAndPassword(fbAuth, email, pass) : await fbMod.signInWithEmailAndPassword(fbAuth, email, pass);
+  const em = emailOf(login), pw = fbPass(pass);
+  let cred;
+  if (create) {
+    try { cred = await fbMod.createUserWithEmailAndPassword(fbAuth, em, pw); }
+    catch (e) { if (!/email-already-in-use/.test((e && e.code) || '')) throw e; cred = await fbMod.signInWithEmailAndPassword(fbAuth, em, pw); }
+  } else cred = await fbMod.signInWithEmailAndPassword(fbAuth, em, pw);
   return joinPlanet(cred.user);
 }
-// Sayyorada ikki joy bor (a va b): birinchi ro'yxatdan o'tgan ikki kishi egallaydi, keyin hech kim kira olmaydi
+// Login birinchi marta ishlatilyaptimi (sayyorada uning joyi hali bo'shmi)
+async function firstTime(login) {
+  await fbInit();
+  return !(await NET.D.get(NET.D.ref(NET.db, 'members/' + LOGINS[login].slot))).val();
+}
+// Sayyorada ikki joy bor: a — Munisxon, b — Behruz
 async function joinPlanet(u) {
-  const slot = await claimSlot(u.uid);
-  if (!slot) { await fbMod.signOut(fbAuth); throw Object.assign(new Error('full'), { code: 'planet-full' }); }
+  const L = LOGINS[loginOf(u.email)];
+  if (!L) { await fbMod.signOut(fbAuth); throw Object.assign(new Error('not allowed'), { code: 'not-allowed' }); }
+  const slot = await claimSlot(u.uid, L.slot);
+  if (!slot) { await fbMod.signOut(fbAuth); throw Object.assign(new Error('taken'), { code: 'slot-taken' }); }
   return { email: u.email, uid: u.uid, demo: false, slot };
 }
-async function claimSlot(uid) {
-  const { ref, get, set } = NET.D, mem = ref(NET.db, 'members');
-  for (const sl of ['a', 'b']) {
-    const m = (await get(mem)).val() || {};
-    if (m.a === uid) return 'a'; if (m.b === uid) return 'b';
-    if (!m[sl] && (sl === 'a' || m.a)) { try { await set(ref(NET.db, 'members/' + sl), uid); return sl; } catch (e) { /* boshqasi ulgurdi */ } }
-  }
-  const m = (await get(mem)).val() || {};
-  return m.a === uid ? 'a' : m.b === uid ? 'b' : null;
+async function claimSlot(uid, sl) {
+  const { ref, get, set } = NET.D, r = ref(NET.db, 'members/' + sl);
+  if ((await get(r)).val() === uid) return sl;
+  try { await set(r, uid); } catch (e) { /* joy band */ }
+  return (await get(r)).val() === uid ? sl : null;
 }
 function authMsg(e) {
   const c = (e && e.code) || '';
-  if (c === 'planet-full') return 'Bu sayyorada ikki kishi allaqachon yashaydi.';
-  if (/email-already-in-use/.test(c)) return 'Bu email bilan hisob bor. «Menda hisob bor»ni bosib kiring.';
-  if (/weak-password/.test(c)) return 'Parol kamida 6 belgidan iborat bo‘lsin.';
-  if (/invalid-email/.test(c)) return 'Email noto‘g‘ri yozilgan.';
-  if (/invalid-credential|wrong-password|user-not-found/.test(c)) return 'Email yoki parol noto‘g‘ri.';
+  if (c === 'not-allowed') return 'Bu sayyoraga faqat Munisxon va Behruz kira oladi.';
+  if (c === 'slot-taken') return 'Bu login boshqa hisobga bog‘langan. Sayt egasiga yozing.';
+  if (/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)) return 'Login yoki parol noto‘g‘ri.';
   if (/too-many-requests/.test(c)) return 'Juda ko‘p urinish bo‘ldi. Birozdan keyin qayta urinib ko‘ring.';
   if (/network/.test(c)) return 'Internet aloqasini tekshiring.';
   return 'Kirib bo‘lmadi. Qayta urinib ko‘ring.';
 }
+const pw2w = $('#pw2w'), pw2In = $('#pw2');
+const resetFirst = () => { if (!pw2w.hidden) { pw2w.hidden = true; pw2In.value = ''; syncAuth(); } };
+emIn.addEventListener('input', resetFirst);
 form.addEventListener('submit', async (e) => {
-  e.preventDefault(); errEl.textContent = '';
-  const em = emIn.value.trim(), pw = pwIn.value;
-  if (!em || !pw) { errEl.textContent = 'Email va parolni kiriting.'; return; }
+  e.preventDefault(); errEl.textContent = ''; errEl.classList.remove('ok');
+  const login = FB ? loginOf(emIn.value) : emIn.value.trim(), pw = pwIn.value;
+  if (!login || !pw) { errEl.textContent = 'Login va parolni kiriting.'; return; }
+  if (FB && !LOGINS[login]) { errEl.textContent = 'Bunday login yo‘q. Bu sayyoraga faqat Munisxon va Behruz kira oladi.'; return; }
+  if (FB && pw.length < 4) { errEl.textContent = 'Parol kamida 4 belgidan iborat bo‘lsin.'; return; }
   goBtn.disabled = true; goBtn.textContent = 'Tekshirilmoqda…';
-  let u = null;
-  if (signUp && pw.length < 6) { errEl.textContent = 'Parol kamida 6 belgidan iborat bo‘lsin.'; goBtn.disabled = false; syncAuth(); return; }
-  try { u = await signIn(em, pw, signUp); } catch (x) { errEl.textContent = authMsg(x); }
-  goBtn.disabled = false; syncAuth();
-  if (!u) return;
-  enterAs(u, em);
+  let u = null, create = false;
+  try {
+    // birinchi kirishda parol ikki marta so'raladi va shu login uchun saqlanadi
+    if (FB && await firstTime(login)) {
+      if (pw2w.hidden) {
+        pw2w.hidden = false; goBtn.disabled = false; goBtn.textContent = 'Parolni saqlab, uchish';
+        errEl.classList.add('ok'); errEl.textContent = LOGINS[login].name + ', siz birinchi marta kiryapsiz. Parolni yana bir marta yozing: u shu login uchun saqlanadi.';
+        pw2In.focus(); return;
+      }
+      if (pw2In.value !== pw) { errEl.textContent = 'Ikkala parol bir xil emas.'; goBtn.disabled = false; goBtn.textContent = 'Parolni saqlab, uchish'; return; }
+      create = true;
+    }
+    u = await signIn(login, pw, create);
+  } catch (x) { errEl.textContent = authMsg(x); }
+  goBtn.disabled = false;
+  if (!u) { if (pw2w.hidden) syncAuth(); else goBtn.textContent = 'Parolni saqlab, uchish'; return; }
+  pw2w.hidden = true; pw2In.value = ''; syncAuth();
+  enterAs(u, FB ? LOGINS[login].name : login);
 });
 async function enterAs(u, em) {
   user = u; pwIn.value = '';
@@ -1972,26 +2003,16 @@ async function enterAs(u, em) {
   const saved = loadAv(me.key);
   if (saved) { applyMyCfg(saved); startIntro(); } else openWardrobe('gate');
 }
-// Kirish oynasi: kirish yoki hisob ochish
-function syncAuth() {
-  if (!FB) return;
-  goBtn.textContent = signUp ? 'Hisob ochib, uchish' : 'Sayyoraga uchish';
-  $('#aMode').textContent = signUp ? 'Menda hisob bor' : 'Hisob ochish';
-  pwIn.autocomplete = signUp ? 'new-password' : 'current-password';
-}
+// Kirish oynasi
+function syncAuth() { if (FB) goBtn.textContent = 'Sayyoraga uchish'; }
 if (FB) {
-  $('#authx').hidden = false; const nt = $('#note'); nt.hidden = false;
-  nt.textContent = 'Birinchi marta kelyapsizmi? «Hisob ochish»ni bosing. Sayyorada faqat ikki kishi yashaydi: birinchi ro‘yxatdan o‘tgan ikkovingiz.';
-  $('#aMode').addEventListener('click', () => { signUp = !signUp; errEl.textContent = ''; syncAuth(); });
-  $('#aForgot').addEventListener('click', async () => {
-    const em = emIn.value.trim(); if (!em) { errEl.textContent = 'Avval emailingizni yozing.'; return; }
-    try { await fbInit(); await fbMod.sendPasswordResetEmail(fbAuth, em); errEl.textContent = 'Parolni tiklash havolasi emailingizga yuborildi.'; } catch (x) { errEl.textContent = authMsg(x); }
-  });
+  const nt = $('#note'); nt.hidden = false;
+  nt.textContent = 'Bemunorada faqat ikki kishi yashaydi: Munisxon va Behruz. Birinchi marta kirganda parol ikki marta yoziladi.';
   // Oldin kirilgan bo'lsa, parolsiz davom etish tugmasi chiqadi
   fbInit().then(() => fbMod.onAuthStateChanged(fbAuth, (u) => {
     NET.pending = u || null;
     if (state !== 'gate') return;
-    demoGo.hidden = !u; if (u) demoGo.textContent = 'Davom etish: ' + u.email;
+    demoGo.hidden = !u; if (u) demoGo.textContent = 'Davom etish: ' + nameOf(u.email);
   })).catch(() => { errEl.textContent = 'Internet aloqasini tekshiring.'; });
 }
 const demoGo = $('#demoGo');
@@ -2001,7 +2022,7 @@ demoGo.addEventListener('click', async () => {
   if (!FB) { const em = emIn.value.trim() || 'mehmon@sayyora'; enterAs({ email: em, demo: true }, em); return; }
   if (!NET.pending) return; // saqlangan kirish bilan davom etish
   demoGo.disabled = true; errEl.textContent = '';
-  try { const u = await joinPlanet(NET.pending); enterAs(u, u.email); } catch (x) { errEl.textContent = authMsg(x); }
+  try { const u = await joinPlanet(NET.pending); enterAs(u, nameOf(u.email)); } catch (x) { errEl.textContent = authMsg(x); }
   demoGo.disabled = false;
 });
 
@@ -2258,6 +2279,7 @@ function openWardrobe(from) {
   wardFrom = from; state = 'ward'; wardRot = 0;
   draft = me.cfg ? clone(me.cfg) : { name: defaultName() };
   if (!draft.role && NET.cfgMate) draft = Object.assign(clone(DEFAULT_AV[NET.cfgMate.role === 'ayol' ? 'erkak' : 'ayol']), { name: draft.name });
+  else if (!draft.role && NET.on && LOGINS[loginOf(me.key)]) draft = Object.assign(clone(DEFAULT_AV[LOGINS[loginOf(me.key)].role]), { name: draft.name });
   wName.value = draft.name || '';
   if (from === 'play') { hud.classList.remove('on'); closeCard(); controls.enabled = false; controls.autoRotate = false; fly = null; tip.classList.remove('on'); }
   else gate.classList.add('gone');
@@ -2877,7 +2899,7 @@ function homePick(cx, cy) {
 const ACT_TOAST = {
   porthole: 'Tom ostidagi dumaloq oyna. Bu yerdan har kecha yulduzlar ko‘rinadi.', bed: 'Ikki yostiq, bitta iliq ko‘rpa. Yaxshi tushlar ko‘ring.',
   cassette: 'Kassetali magnitafon. Qo‘shiq qo‘shish sayt internetga chiqqanda ishlaydi.', armchair: 'Ikki kreslo: biri sizniki, biri sherigingizniki.',
-  fruit: 'Bog‘dan uzilgan mandarin va anorlar.', globe: 'Globus. Bizning sayyoramiz unda yo‘q, chunki u ko‘rinmas.',
+  fruit: 'Bog‘dan uzilgan mandarin va anorlar.', globe: 'Globus. Bemunora unda yo‘q, chunki u ko‘rinmas.',
   mihrab: 'Mehrob qibla tomonni ko‘rsatib turadi.', rug: 'Ikki joynamoz: biri oldinda, biri ortda. Ikkimiz uchun.',
   rehal: 'Rehalda Qur’oni karim ehtiyotlab qo‘yilgan.', shoes: 'Ikki juft poyabzal: ichkariga kirishdan oldin yechib qo‘yildi.',
   seat: 'Ikki o‘rindiq: biri sizga, biri sherigingizga.', popcorn: 'Popkorn tayyor! Ikki stakan.', poster: 'Bugungi kino afishasi.',
@@ -4013,7 +4035,7 @@ function frameInner() {
     outro.t += dt; const p = Math.min(1, outro.t / outro.dur), e = ease(p);
     camera.position.lerpVectors(outro.from, v1.set(0, 0, 170), e); camera.lookAt(0, 0, 0);
     setReveal(1 - THREE.MathUtils.smoothstep(p, 0, .6)); glow.material.opacity = .6 * (1 - p) + .05;
-    if (p >= 1) { outro = null; state = 'gate'; gate.classList.remove('gone'); dyn.smoke.visible = false; if (FB) { demoGo.hidden = !NET.pending; if (NET.pending) demoGo.textContent = 'Davom etish: ' + NET.pending.email; } }
+    if (p >= 1) { outro = null; state = 'gate'; gate.classList.remove('gone'); dyn.smoke.visible = false; if (FB) { demoGo.hidden = !NET.pending; if (NET.pending) demoGo.textContent = 'Davom etish: ' + nameOf(NET.pending.email); } }
   } else {
     if (camMode === 'follow') camFollow(dt);
     else if (camMode === 'toOrbit' && toOrb) camToOrbitStep(dt);

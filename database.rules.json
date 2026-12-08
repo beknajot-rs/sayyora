@@ -1,9 +1,9 @@
 {
   "rules": {
     "members": {
-      ".read": "auth != null",
-      "a": { ".write": "auth != null && !data.exists() && newData.val() === auth.uid" },
-      "b": { ".write": "auth != null && !data.exists() && newData.val() === auth.uid && root.child('members/a').exists() && root.child('members/a').val() !== auth.uid" }
+      ".read": true,
+      "a": { ".write": "auth != null && !data.exists() && newData.val() === auth.uid && auth.token.email === 'munisxon@bemunora.app'" },
+      "b": { ".write": "auth != null && !data.exists() && newData.val() === auth.uid && auth.token.email === 'behruz@bemunora.app'" }
     },
     "planet": {
       ".read": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid)",

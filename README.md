@@ -1,4 +1,4 @@
-# Bizning Sayyoramiz
+# Bemunora
 
 Ikki kishi uchun kichkina 3D sayyora. «Kichik shahzoda» ertagidan ilhomlangan.
 
@@ -6,7 +6,7 @@ Ikki kishi uchun kichkina 3D sayyora. «Kichik shahzoda» ertagidan ilhomlangan.
 - `games.js`: O‘yinlar klubidagi 12 ta ikki kishilik o‘yin
 - `database.rules.json`: Firebase Realtime Database himoya qoidalari (konsolda o‘rnatilgan nusxasi)
 
-Sayyorada faqat ikki kishi yashaydi: birinchi ro‘yxatdan o‘tgan ikki hisob.
+Sayyoraga faqat ikki login kiradi: Munisxon va Behruz. Birinchi kirishda parol ikki marta yoziladi va shu login uchun saqlanadi (Firebase ichida `munisxon@bemunora.app` va `behruz@bemunora.app` ko‘rinishida). Boshqa hisoblar sayyora ma’lumotlarini o‘qiy ham, yoza ham olmaydi.
 
 ## Ikki telefondan o‘ynash
 
