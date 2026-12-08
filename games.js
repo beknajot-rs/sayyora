@@ -6,7 +6,10 @@
   'use strict';
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; };
-  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // O'yin ichidagi tasodif: onlaynda ikkala telefonda bir xil urug'dan (seed) chiqadi
+  const mulberry = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  let RND = Math.random;
+  const shuffle = (a, rng) => { const r = rng || RND; for (let i = a.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bo'sh */ } };
 
@@ -74,6 +77,7 @@
 .pc.b{color:#2b2346;text-shadow:0 0 2px #fff6,0 1px 0 #fff4}
 .ck i.k::after{content:"";position:absolute;inset:28%;border-radius:50%;border:3px solid #ffd36b}
 .ck i.dead{opacity:.35}
+.sq.flip{transform:rotate(180deg)}.sq.flip .pc{transform:rotate(180deg)}.sq.flip small{display:none}
 .rv{background:#2f7a4f;border-radius:10px;gap:2px;padding:4px;box-sizing:border-box}
 .rv>button{background:#3b8f5e;border-radius:3px}
 .rv>button.mv::after{content:"";width:22%;height:22%;border-radius:50%;background:rgba(255,255,255,.35)}
@@ -109,6 +113,15 @@
 .ho{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:#0f0c26;padding:24px;text-align:center}
 .ho h3{font:700 22px/1.3 Comfortaa,sans-serif;margin:0 0 8px}
 .keys{font-size:12.5px;color:#c9c3e6;margin-top:8px;text-align:center}
+.gcmode{display:flex;gap:6px;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);margin:0 auto 12px;width:max-content;max-width:100%}
+.gcmode button{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:none;color:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.gcmode button[aria-pressed=true]{background:#ff8fa3;color:#2b0f1b}
+.gcwait{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:40px 10px}
+.gcwait .dots{display:flex;gap:8px}.gcwait .dots i{width:12px;height:12px;border-radius:50%;background:#ff8fa3;animation:gcb 1s infinite alternate}
+.gcwait .dots i:nth-child(2){animation-delay:.2s;background:#c3b1e1}.gcwait .dots i:nth-child(3){animation-delay:.4s;background:#7fb2ff}
+@keyframes gcb{to{transform:translateY(-10px);opacity:.5}}
+.pl small{font-weight:600;color:#c9c3e6;font-size:12px}
+.gcnet{font-size:12.5px;color:#c9c3e6;text-align:center;margin:-4px 0 8px}
 `;
   document.head.appendChild(style);
 
@@ -153,18 +166,69 @@
     const b = el('div', 'ban'), c = el('div');
     c.append(el('h3', '', head2), el('p', '', text));
     const r = el('div', 'gcrow');
-    r.append(btn('gb pri', 'Yana o‘ynash', () => { b.remove(); again(); }), btn('gb', 'O‘yinlar', menu));
+    if (again) r.append(btn('gb pri', 'Yana o‘ynash', () => { if (ON) { NETA.send({ k: 'restart', n: ON.n + 1 }); return; } b.remove(); again(); }));
+    r.append(btn('gb', 'O‘yinlar', () => { leaveOnline(); menu(); }));
     c.append(r); b.append(c); body.append(b);
   }
+  const turnMsg = (t, extra) => (ON ? (t === ON.me ? 'Sizning navbatingiz' : P[t].name + ' o‘ylayapti…') : 'Navbat: ' + P[t].name) + (extra || '');
+
+  /* ---------- Onlayn: ikki telefondan o'ynash ----------
+     Har bir yurish Firebase orqali ikkala telefonga keladi va ikkalasida bir xil tartibda bajariladi.
+     NETA: sayt bergan ulanish (index.html), ON: hozirgi onlayn o'yin. */
+  let NETA = null, ON = null, mode = 'local';
+  // act(...) = yurish. Mahalliy o'yinda darhol bajariladi, onlaynda avval ikkala telefonga yuboriladi.
+  function mkAct(exec, allow, busy) {
+    if (!ON) return exec;
+    ON.exec = exec; ON.allow = allow || null; ON.busy = busy || null;
+    return (...a) => {
+      if (!ON || ON.over) return;
+      if (busy && busy()) return;
+      if (allow && !allow(ON.me, ...a)) { msg(P[1 - ON.me].name + ' o‘ylayapti… Navbatingizni kuting.'); return; }
+      NETA.send({ a, n: ON.n, w: ON.me });
+    };
+  }
+  const mine = (getT) => (w) => getT() === w;
+  function flushQ() {
+    while (ON && ON.queue.length && !(ON.busy && ON.busy())) {
+      const m = ON.queue.shift();
+      if (ON.allow && !ON.allow(m.w, ...m.a)) continue; // navbati bo'lmagan yurish ikkala telefonda ham bekor
+      try { if (ON.exec) ON.exec(...m.a); } catch (e) { /* bo'sh */ }
+    }
+  }
+  function netMove(m) {
+    if (!ON || !m) return;
+    if (m.k === 'restart') { if (m.n === ON.n + 1) { ON.n = m.n; beginRound(); } return; }
+    if (m.n !== ON.n || !Array.isArray(m.a)) return; // eski o'yinning yurishi
+    ON.queue.push(m); flushQ();
+  }
+  function beginRound() {
+    RND = mulberry(ON.seed + ON.n * 7919); ON.queue = []; ON.exec = null; ON.allow = null; ON.busy = null; ON.over = false; ON.rtIn = null; ON.rtNew = false;
+    const g = GAMES.find((x) => x[0] === ON.g); if (g) g[3]();
+  }
+  function leaveOnline() {
+    if (!ON) return; ON = null; RND = Math.random; mode = 'online';
+    P[0].name = api.p1 || 'Men'; P[1].name = api.p2 || 'Sherigim';
+    if (NETA) NETA.leave();
+  }
+  function waiting(gid) {
+    stopCur(); body.textContent = ''; bar.style.display = 'none';
+    const g = GAMES.find((x) => x[0] === gid); title.textContent = g ? g[1] : 'O‘yin';
+    const box2 = el('div', 'gcwait'), dots = el('div', 'dots'); dots.append(el('i'), el('i'), el('i'));
+    box2.append(dots, el('h3', '', (api.p2 || 'Sherigingiz') + 'ga taklif yuborildi'),
+      el('p', 'gcmsg', NETA && NETA.mateOn() ? 'U qabul qilishi bilan o‘yin ikkala telefonda boshlanadi.' : 'Sherigingiz hozir saytda emas. Kirganda taklifni ko‘radi.'),
+      btn('gb', 'Bekor qilish', menu));
+    body.append(box2);
+  }
   function finish(id, w, again, text) {
-    tally(id, w); fanfare();
+    tally(id, w); fanfare(); if (ON) ON.over = true;
     if (w === 0 || w === 1) banner(P[w].name + ' yutdi!', text || 'Tabriklaymiz!', again);
     else banner('Durang', text || 'Hech kim yutmadi. Yana bir bor?', again);
   }
   function frame(id, name, opts = {}) {
     stopCur(); body.textContent = ''; title.textContent = name; bar.style.display = '';
-    plEls.forEach((p, i) => { p.n.textContent = P[i].name; p.d.style.setProperty('--pc', P[i].color); });
+    plEls.forEach((p, i) => { p.n.textContent = P[i].name; p.d.style.setProperty('--pc', P[i].color); if (ON && ON.me === i) p.n.append(' ', el('small', '', '(siz)')); });
     setScore(0, 0); setTurn(0);
+    if (ON) body.append(el('p', 'gcnet', 'Onlayn o‘yin: ' + P[0].name + ' va ' + P[1].name));
     body.append(el('p', 'gcmsg', opts.msg || ''));
     const wrap = el('div'); wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;width:100%';
     body.append(wrap);
@@ -203,14 +267,24 @@
   ];
 
   function menu() {
+    dropInvite();
+    if (ON) leaveOnline();
     stopCur(); body.textContent = ''; title.textContent = 'O‘yinlar klubi'; bar.style.display = 'none';
-    body.append(el('p', 'gcmsg', 'Ikki kishilik o‘yinlar. Bitta qurilmada navbatma-navbat yoki ikki tomondan o‘ynaysiz.'));
+    const can = !!(NETA && NETA.can());
+    if (!can) mode = 'local';
+    if (can) {
+      const sw = el('div', 'gcmode'), b1 = btn('', 'Shu telefonda'), b2 = btn('', 'Sherigim bilan (onlayn)');
+      const sync = () => { b1.setAttribute('aria-pressed', String(mode === 'local')); b2.setAttribute('aria-pressed', String(mode === 'online')); hint.textContent = mode === 'online' ? 'O‘yinni tanlang: sherigingizga taklif boradi va har biringiz o‘z telefoningizda o‘ynaysiz.' : 'Bitta telefonda navbatma-navbat yoki ikki tomondan o‘ynaysiz.'; };
+      const hint = el('p', 'gcmsg', '');
+      b1.addEventListener('click', () => { mode = 'local'; sync(); }); b2.addEventListener('click', () => { mode = 'online'; sync(); });
+      sw.append(b1, b2); body.append(sw, hint); sync();
+    } else body.append(el('p', 'gcmsg', 'Ikki kishilik o‘yinlar. Bitta qurilmada navbatma-navbat yoki ikki tomondan o‘ynaysiz.'));
     const list = el('div', 'gclist'), t = lsGet('sayyora-gc', {}) || {};
     for (const [id, name, desc, fn] of GAMES) {
       const c = el('button', 'gcard'); c.type = 'button'; c.insertAdjacentHTML('afterbegin', ic[id]);
       c.append(el('b', '', name), el('span', '', desc));
       const v = Array.isArray(t[id]) ? t[id] : null; if (v && (v[0] || v[1])) c.append(el('em', '', v[0] + ' : ' + v[1]));
-      c.addEventListener('click', () => { beep(520); fn(); });
+      c.addEventListener('click', () => { beep(520); if (mode === 'online' && NETA && NETA.can()) { NETA.invite(id); waiting(id); } else fn(); });
       list.append(c);
     }
     body.append(list);
@@ -226,7 +300,8 @@
     const w = frame('ttt', 'X-O', { msg: P[0].name + ' boshlaydi' });
     const b = Array(9).fill(-1); let t = 0, over = false;
     const g = el('div', 'bd ttt'); g.style.setProperty('--n', 3);
-    const cells = b.map((_, i) => { const c = btn('', ''); c.setAttribute('aria-label', 'Katak ' + (i + 1)); c.addEventListener('click', () => play(i)); g.append(c); return c; });
+    const act = mkAct(play, mine(() => t));
+    const cells = b.map((_, i) => { const c = btn('', ''); c.setAttribute('aria-label', 'Katak ' + (i + 1)); c.addEventListener('click', () => { if (!over && b[i] < 0) act(i); }); g.append(c); return c; });
     w.append(g);
     const L = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
     function play(i) {
@@ -235,7 +310,7 @@
       const line = L.find((l) => l.every((k) => b[k] === t));
       if (line) { over = true; line.forEach((k) => cells[k].classList.add('w')); setScore(...scores.map((s, k) => s + (k === t ? 1 : 0))); return finish('ttt', t, startTTT); }
       if (b.every((v) => v >= 0)) { over = true; return finish('ttt', -1, startTTT); }
-      t ^= 1; setTurn(t); msg('Navbat: ' + P[t].name);
+      t ^= 1; setTurn(t); msg(turnMsg(t));
     }
   }
 
@@ -244,7 +319,8 @@
     const C = 7, R = 6, w = frame('c4', 'To‘rt qator', { msg: 'Ustunni bosing. ' + P[0].name + ' boshlaydi' });
     const b = Array.from({ length: R }, () => Array(C).fill(-1)); let t = 0, over = false;
     const g = el('div', 'bd c4'); const cells = [];
-    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const x = btn('', ''); x.setAttribute('aria-label', (c + 1) + '-ustun'); x.addEventListener('click', () => play(c)); g.append(x); cells.push(x); }
+    const act = mkAct(play, mine(() => t));
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const x = btn('', ''); x.setAttribute('aria-label', (c + 1) + '-ustun'); x.addEventListener('click', () => { if (over) return; if (b[0][c] >= 0) { msg('Bu ustun to‘la'); return; } act(c); }); g.append(x); cells.push(x); }
     w.append(g);
     const at = (r, c) => (r >= 0 && r < R && c >= 0 && c < C ? b[r][c] : -2);
     function play(c) {
@@ -258,7 +334,7 @@
         if (line.length >= 4) { over = true; line.forEach(([a, d]) => cells[a * C + d].classList.add('w')); setTurn(t); return finish('c4', t, startC4); }
       }
       if (b[0].every((v) => v >= 0)) { over = true; return finish('c4', -1, startC4); }
-      t ^= 1; setTurn(t); msg('Navbat: ' + P[t].name);
+      t ^= 1; setTurn(t); msg(turnMsg(t));
     }
   }
 
@@ -267,7 +343,8 @@
     const N = 15, w = frame('gm', 'Besh qator', { msg: 'Beshta toshni bir qatorga tering' });
     const b = Array(N * N).fill(-1); let t = 0, over = false, last = null;
     const g = el('div', 'bd gm'); g.style.setProperty('--n', N);
-    const cells = b.map((_, i) => { const x = btn('', ''); x.setAttribute('aria-label', 'Nuqta ' + (i + 1)); x.addEventListener('click', () => play(i)); g.append(x); return x; });
+    const act = mkAct(play, mine(() => t));
+    const cells = b.map((_, i) => { const x = btn('', ''); x.setAttribute('aria-label', 'Nuqta ' + (i + 1)); x.addEventListener('click', () => { if (!over && b[i] < 0) act(i); }); g.append(x); return x; });
     w.append(g);
     const col = ['#2b2346', '#fffaf2'];
     function play(i) {
@@ -281,19 +358,19 @@
         if (line.length >= 5) { over = true; line.forEach((k) => cells[k].classList.add('w')); return finish('gm', t, startGomoku); }
       }
       if (b.every((v) => v >= 0)) { over = true; return finish('gm', -1, startGomoku); }
-      t ^= 1; setTurn(t); msg('Navbat: ' + P[t].name);
+      t ^= 1; setTurn(t); msg(turnMsg(t));
     }
   }
 
   /* ---------- 4. Shashka (rus qoidalari: urish majburiy, damka uzoqqa yuradi) ---------- */
   function startCheckers() {
-    const w = frame('ck', 'Shashka', { msg: P[0].name + ' (pastda) boshlaydi. Urish majburiy.' });
+    const w = frame('ck', 'Shashka', { msg: P[0].name + (ON ? '' : ' (pastda)') + ' boshlaydi. Urish majburiy.' });
     // b[r][c]: 0 bo'sh; 1/2 — 1-o'yinchi oddiy/damka; -1/-2 — 2-o'yinchi
     const b = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => ((r + c) % 2 === 1 ? (r < 3 ? -1 : r > 4 ? 1 : 0) : 0)));
     let t = 0, sel = null, chain = null, over = false, opts = [];
     const side = (v) => (v > 0 ? 0 : v < 0 ? 1 : -1), king = (v) => Math.abs(v) === 2, inb = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
     const D = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
-    const g = el('div', 'bd sq ck'); const cells = [];
+    const g = el('div', 'bd sq ck' + (ON && ON.me === 1 ? ' flip' : '')); const cells = []; // onlaynda har kim o'z toshlarini pastda ko'radi
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const x = btn((r + c) % 2 ? 'd' : 'l', ''); x.addEventListener('click', () => tap(r, c)); g.append(x); cells.push(x); }
     w.append(g);
     function caps(r, c, v, dead) { // bitta urish qadamlari
@@ -340,11 +417,18 @@
     }
     function tap(r, c) {
       if (over) return;
+      if (ON && t !== ON.me) { msg(turnMsg(t)); return; }
       const o = opts.find((x) => x.r === r && x.c === c);
-      if (o && sel) return move(o);
+      if (o && sel) return mvAct(sel[0], sel[1], r, c);
       if (chain) return;
       if (side(b[r][c]) === t) { pick(r, c); draw(); }
     }
+    function execMv(r0, c0, r, c) {
+      if (over) return;
+      if (!chain) { if (side(b[r0][c0]) !== t) return; pick(r0, c0); }
+      const o = opts.find((x) => x.r === r && x.c === c); if (o) move(o); else draw();
+    }
+    const mvAct = mkAct(execMv, mine(() => t));
     function move(o) {
       const [r0, c0] = sel; let v = b[r0][c0]; b[r0][c0] = 0;
       const promote = (rr) => !king(v) && ((t === 0 && rr === 0) || (t === 1 && rr === 7));
@@ -361,7 +445,7 @@
       const left = (s) => b.flat().filter((x) => side(x) === s).length;
       setScore(12 - left(1), 12 - left(0));
       if (!left(t) || !anyMove(t)) { over = true; draw(); return finish('ck', 1 - t, startCheckers); }
-      msg('Navbat: ' + P[t].name + (mustCap(t) ? ' — urish majburiy' : '')); draw();
+      msg(turnMsg(t, mustCap(t) ? ' — urish majburiy' : '')); draw();
     }
     draw();
   }
@@ -423,7 +507,7 @@
     const kingSq = (bd, side) => bd.indexOf(side === 'w' ? 'K' : 'k');
     function legal(st, i) { return pseudo(st, i).filter((m) => { const n = apply(st, m); return !attacked(n.b, kingSq(n.b, st.turn), n.turn); }); }
     function allLegal(st) { const out = []; for (let i = 0; i < 64; i++) if (col(st.b[i]) === st.turn) out.push(...legal(st, i)); return out; }
-    const g = el('div', 'bd sq'); const cells = [];
+    const g = el('div', 'bd sq' + (ON && ON.me === 1 ? ' flip' : '')); const cells = [];
     for (let i = 0; i < 64; i++) { const [r, c] = rc(i); const x = btn((r + c) % 2 ? 'd' : 'l', ''); x.addEventListener('click', () => tap(i)); g.append(x); cells.push(x); }
     const promoBox = el('div', 'prom'); promoBox.hidden = true;
     w.append(g, promoBox);
@@ -443,12 +527,20 @@
       setTurn(st.turn === 'w' ? 0 : 1);
       return inCheck;
     }
+    const sideNow = () => (st.turn === 'w' ? 0 : 1);
     function tap(i) {
       if (over || pend) return;
+      if (ON && sideNow() !== ON.me) { msg(turnMsg(sideNow())); return; }
       const m = opts.find((o) => o.t === i);
-      if (m) return doMove(m);
+      if (m) { if (!ON) return doMove(m); if (m.promo) return askPromo((k) => mvAct(m.f, m.t, k)); return mvAct(m.f, m.t); }
       if (col(st.b[i]) === st.turn) { sel = i; opts = legal(st, i); draw(); } else { sel = -1; opts = []; draw(); }
     }
+    function askPromo(cb) {
+      pend = true; promoBox.textContent = ''; promoBox.hidden = false; msg('Piyoda nimaga aylansin?');
+      for (const k of ['q', 'r', 'b', 'n']) promoBox.append(btn('', GL[k] + '\uFE0E', () => { promoBox.hidden = true; pend = null; cb(k); }));
+    }
+    function execMv(f, to, k) { if (over) return; const m = legal(st, f).find((x) => x.t === to); if (m) { sel = -1; opts = []; doMove(m, m.promo ? (k || 'q') : undefined); } }
+    const mvAct = mkAct(execMv, mine(sideNow));
     function doMove(m, promoTo) {
       if (m.promo && !promoTo) {
         pend = m; promoBox.textContent = ''; promoBox.hidden = false; msg('Piyoda nimaga aylansin?');
@@ -462,7 +554,7 @@
       setScore(16 - left(false), 16 - left(true));
       if (!moves.length) { over = true; return inCheck ? finish('ch', 1 - side, startChess, 'Mot! O‘yin tugadi.') : finish('ch', -1, startChess, 'Pat: yurishga joy yo‘q.'); }
       if (st.b.replace(/[.Kk]/g, '') === '') { over = true; return finish('ch', -1, startChess, 'Faqat shohlar qoldi.'); }
-      msg((inCheck ? 'Shoh! ' : '') + 'Navbat: ' + P[side].name + (side ? ' (qora)' : ' (oq)'));
+      msg((inCheck ? 'Shoh! ' : '') + turnMsg(side, side ? ' (qora)' : ' (oq)'));
     }
     draw();
     cur = { id: 'ch', test: { get st() { return st; }, tap, legal: () => allLegal(st) } };
@@ -474,7 +566,8 @@
     const b = Array(N * N).fill(-1); b[27] = 1; b[28] = 0; b[35] = 0; b[36] = 1;
     let t = 0, over = false;
     const g = el('div', 'bd rv'); g.style.setProperty('--n', N);
-    const cells = b.map((_, i) => { const x = btn('', ''); x.addEventListener('click', () => play(i)); g.append(x); return x; });
+    const act = mkAct(play, mine(() => t));
+    const cells = b.map((_, i) => { const x = btn('', ''); x.addEventListener('click', () => { if (!over && flips(i, t).length) act(i); }); g.append(x); return x; });
     w.append(g);
     const D = [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]];
     function flips(i, s) {
@@ -498,7 +591,7 @@
         t ^= 1;
         if (!moves(t).length) { over = true; draw(); const a = b.filter((v) => v === 0).length, c = b.filter((v) => v === 1).length; return finish('rv', a === c ? -1 : a > c ? 0 : 1, startReversi, a + ' : ' + c); }
         msg(P[1 - t].name + ' yura olmaydi, navbat yana ' + P[t].name + 'da');
-      } else msg('Navbat: ' + P[t].name);
+      } else msg(turnMsg(t));
       draw();
     }
     draw();
@@ -513,11 +606,12 @@
     const sp = 84 / n, o = 8, P2 = (k) => o + k * sp;
     const mk = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
     const boxes = B.map((row, r) => row.map((_, c) => mk('rect', { x: P2(c) + 1, y: P2(r) + 1, width: sp - 2, height: sp - 2, rx: 2, fill: 'transparent' })));
-    const shown = [], hits = [];
+    const shown = [], hits = [], lineEl = new Map();
+    const act = mkAct((kind, r, c) => play(kind, r, c, lineEl.get(kind + r + '_' + c)), mine(() => t));
     const line = (kind, r, c, x1, y1, x2, y2) => {
       const vis = mk('line', { x1, y1, x2, y2, stroke: 'rgba(255,255,255,.12)', 'stroke-width': 2.2, 'stroke-linecap': 'round' });
-      const hit = mk('line', { x1, y1, x2, y2, class: 'h' }); hit.addEventListener('click', () => play(kind, r, c, vis));
-      shown.push(vis); hits.push(hit);
+      const hit = mk('line', { x1, y1, x2, y2, class: 'h' }); hit.addEventListener('click', () => { if (!over && (kind === 'h' ? H : V)[r][c] < 0) act(kind, r, c); });
+      shown.push(vis); hits.push(hit); lineEl.set(kind + r + '_' + c, vis);
     };
     for (let r = 0; r <= n; r++) for (let c = 0; c < n; c++) line('h', r, c, P2(c), P2(r), P2(c + 1), P2(r));
     for (let r = 0; r < n; r++) for (let c = 0; c <= n; c++) line('v', r, c, P2(c), P2(r), P2(c), P2(r + 1));
@@ -534,7 +628,7 @@
       if (got) { sc[t] += got; setScore(sc[0], sc[1]); beep(880, .12); }
       if (sc[0] + sc[1] === n * n) { over = true; return finish('db', sc[0] === sc[1] ? -1 : sc[0] > sc[1] ? 0 : 1, startDots, sc[0] + ' : ' + sc[1]); }
       if (!got) t ^= 1;
-      setTurn(t); msg('Navbat: ' + P[t].name + (got ? ' (yana yuradi)' : ''));
+      setTurn(t); msg(turnMsg(t, got ? ' (yana yuradi)' : ''));
     }
   }
 
@@ -560,8 +654,9 @@
       const x = btn('', ''); x.setAttribute('aria-label', 'Karta ' + (i + 1));
       const cd = el('div', 'cd'), fr = el('div', 'fr'), bk = el('div', 'bk');
       fr.innerHTML = '<svg viewBox="0 0 48 48">' + PICS[k] + '</svg>'; cd.append(bk, fr); x.append(cd);
-      x.addEventListener('click', () => flip(i)); g.append(x); return x;
+      x.addEventListener('click', () => { if (!lock && !open.includes(i) && !cards[i].classList.contains('got')) act(i); }); g.append(x); return x;
     });
+    const act = mkAct(flip, mine(() => t), () => lock);
     w.append(g);
     function flip(i) {
       if (lock || open.includes(i) || cards[i].classList.contains('got')) return;
@@ -575,7 +670,7 @@
         msg(P[t].name + ' topdi! Yana yuradi.');
       } else {
         lock = true;
-        setTimeout(() => { cards[a].classList.remove('on'); cards[b2].classList.remove('on'); open = []; lock = false; t ^= 1; setTurn(t); msg('Navbat: ' + P[t].name); }, 900);
+        setTimeout(() => { cards[a].classList.remove('on'); cards[b2].classList.remove('on'); open = []; lock = false; t ^= 1; setTurn(t); msg(turnMsg(t)); flushQ(); }, 900);
       }
     }
   }
@@ -636,7 +731,21 @@
     let t = 0, sel = -1, sc = [0, 0];
     const board = el('div', 'mj'); w.append(board);
     const tw = () => board.clientWidth / 8.6, th = () => tw() * 1.3;
-    tiles = pos.map((p, i) => { const x = btn('tile', ''); x.innerHTML = mjFace(kindOf[i]); x.addEventListener('click', () => tap(i)); board.append(x); return x; });
+    tiles = pos.map((p, i) => { const x = btn('tile', ''); x.innerHTML = mjFace(kindOf[i]); x.addEventListener('click', () => pickTile(i)); board.append(x); return x; });
+    const online = !!ON;
+    function pickTile(i) {
+      if (!online) return tap(i);
+      if (!ON) return;
+      if (t !== ON.me) { msg(turnMsg(t)); return; }
+      if (!alive.has(i) || !isFree(i, alive)) { msg('Bu tosh yopiq'); return; }
+      if (sel < 0 || sel === i) { sel = sel === i ? -1 : i; beep(640, .04); draw(); return; }
+      const a = sel; sel = -1; draw(); mjAct('pair', a, i);
+    }
+    const mjAct = mkAct((k, a, b2) => {
+      if (k === 'shuffle') { reshuffle(); msg('Aralashtirildi. ' + turnMsg(t)); return; }
+      if (!alive.has(a) || !isFree(a, alive) || a === b2) return;
+      sel = a; tap(b2); if (sel === a) { sel = -1; draw(); }
+    }, mine(() => t));
     function layout() {
       const W = tw(), Ht = th();
       board.style.height = (6 * Ht + 14) + 'px';
@@ -654,12 +763,12 @@
         const v = mjVal(kindOf[i]); alive.delete(sel); alive.delete(i); sc[t] += v; sel = -1; beep(880, .1);
         if (!alive.size) { draw(); return finish('mj', sc[0] === sc[1] ? -1 : sc[0] > sc[1] ? 0 : 1, startMahjong, sc[0] + ' : ' + sc[1]); }
         t ^= 1; draw();
-        if (pairs().length) msg(P[1 - t].name + ' +' + v + ' ochko. Navbat: ' + P[t].name); else { reshuffle(); msg('Ochiq juft qolmagan edi, toshlar aralashtirildi. Navbat: ' + P[t].name); }
-      } else { sel = -1; beep(220, .12, .05, 'square'); t ^= 1; draw(); msg('Bir xil emas! Navbat: ' + P[t].name); }
+        if (pairs().length) msg(P[1 - t].name + ' +' + v + ' ochko. ' + turnMsg(t)); else { reshuffle(); msg('Ochiq juft qolmagan edi, toshlar aralashtirildi. ' + turnMsg(t)); }
+      } else { sel = -1; beep(220, .12, .05, 'square'); t ^= 1; draw(); msg('Bir xil emas! ' + turnMsg(t)); }
     }
     const row = el('div', 'gcrow');
     row.append(btn('gb', 'Yordam', () => { const p = pairs(); if (p.length) p[0].forEach((k) => tiles[k].classList.add('hint')); else msg('Ochiq juft yo‘q. «Aralashtirish»ni bosing.'); }),
-      btn('gb', 'Aralashtirish', () => { reshuffle(); msg('Aralashtirildi. Navbat: ' + P[t].name); }));
+      btn('gb', 'Aralashtirish', () => { if (ON) { mjAct('shuffle'); return; } reshuffle(); msg('Aralashtirildi. ' + turnMsg(t)); }));
     function reshuffle() { // qolgan toshlarni yechimi bor holda qayta tarqatish
       const ids = [...alive], ks = []; const seen = new Map();
       ids.forEach((i) => seen.set(kindOf[i], (seen.get(kindOf[i]) || 0) + 1));
@@ -678,13 +787,15 @@
   function startBattleship() {
     const N = 10, SHIPS = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
     const w = frame('bs', 'Dengiz jangi', { msg: '' });
-    function place() { // kemalar bir-biriga tegmaydi
+    const rngFor = (p, k) => (ON ? mulberry(ON.seed * 31 + ON.n * 997 + p * 7 + k * 131) : Math.random);
+    function place(rng) { // kemalar bir-biriga tegmaydi
+      const rr0 = rng || Math.random;
       for (let tries = 0; tries < 200; tries++) {
         const g = Array(N * N).fill(-1), ships = []; let ok = true;
         for (const L of SHIPS) {
           let put = false;
           for (let k = 0; k < 300 && !put; k++) {
-            const hz = Math.random() < .5, r = (Math.random() * (hz ? N : N - L + 1)) | 0, c = (Math.random() * (hz ? N - L + 1 : N)) | 0, cells = [];
+            const hz = rr0() < .5, r = (rr0() * (hz ? N : N - L + 1)) | 0, c = (rr0() * (hz ? N - L + 1 : N)) | 0, cells = [];
             for (let j = 0; j < L; j++) cells.push((r + (hz ? 0 : j)) * N + c + (hz ? j : 0));
             const clear = cells.every((q) => { const qr = (q / N) | 0, qc = q % N; for (let a = -1; a <= 1; a++) for (let b2 = -1; b2 <= 1; b2++) { const rr = qr + a, cc = qc + b2; if (rr >= 0 && rr < N && cc >= 0 && cc < N && g[rr * N + cc] >= 0) return false; } return true; });
             if (clear) { cells.forEach((q) => { g[q] = ships.length; }); ships.push({ cells, hits: 0 }); put = true; }
@@ -695,7 +806,8 @@
       }
       return null;
     }
-    const F = [place(), place()];
+    const rc = [0, 0], ready = [false, false];
+    const F = [place(rngFor(0, 0)), place(rngFor(1, 0))];
     let t = 0, phase = 'place', over = false;
     function grid(f, own, small, onTap) {
       const g = el('div', 'bd bs' + (small ? ' small' : ''));
@@ -715,7 +827,30 @@
       c.append(el('h3', '', text), el('p', 'gcmsg', 'Ekranni raqibingiz ko‘rmasin.'), btn('gb pri', 'Tayyorman', () => { h.remove(); next(); }));
       h.append(c); body.append(h);
     }
+    // onlayn: har kim faqat o'z kemalarini ko'radi
+    const bsAct = mkAct((k, a) => {
+      if (k === 'reroll' && phase === 'place' && !ready[a]) { rc[a]++; F[a] = place(rngFor(a, rc[a])); }
+      else if (k === 'ready' && phase === 'place') { ready[a] = true; if (ready[0] && ready[1]) { phase = 'fight'; t = 0; beep(520, .2); } }
+      else if (k === 'shot' && phase === 'fight') { shoot(a); return; }
+      render();
+    }, (w, k, a) => (k === 'shot' ? phase === 'fight' && t === w : phase === 'place' && a === w));
+    function renderOnline() {
+      const me = ON.me;
+      w.textContent = ''; setTurn(phase === 'fight' ? t : -1); setScore(sunk(F[1]), sunk(F[0]));
+      if (phase === 'place') {
+        if (ready[me]) { msg(ready[1 - me] ? '' : P[1 - me].name + ' kemalarini joylashtirmoqda…'); w.append(grid(F[me], true, false)); return; }
+        msg('Kemalaringiz joylashuvi. Yoqmasa, qayta joylang. ' + (ready[1 - me] ? P[1 - me].name + ' tayyor.' : ''));
+        w.append(grid(F[me], true, false));
+        const row = el('div', 'gcrow');
+        row.append(btn('gb', 'Boshqacha joylash', () => bsAct('reroll', me)), btn('gb pri', 'Tayyor', () => bsAct('ready', me)));
+        w.append(row);
+      } else {
+        msg(t === me ? 'Raqib maydoniga o‘q uzing. Tegsa, yana otasiz.' : P[t].name + ' o‘q uzmoqda…');
+        w.append(grid(F[1 - me], false, false, (i) => { if (!over && !F[1 - me].shots[i]) bsAct('shot', i); }), el('p', 'keys', 'Sizning kemalaringiz:'), grid(F[me], true, true));
+      }
+    }
     function render() {
+      if (ON) return renderOnline();
       w.textContent = ''; setTurn(t); setScore(sunk(F[1]), sunk(F[0]));
       if (phase === 'place') {
         msg(P[t].name + ', kemalaringiz joylashuvi. Yoqmasa, qayta joylang.');
@@ -741,9 +876,11 @@
         }
         render();
         if (sunk(foe) === foe.ships.length) { over = true; return finish('bs', t, startBattleship, 'Barcha kemalar cho‘kdi!'); }
-        msg(s.hits === s.cells.length ? 'Kema cho‘kdi! Yana oting.' : 'Tegdi! Yana oting.');
+        msg((s.hits === s.cells.length ? 'Kema cho‘kdi! ' : 'Tegdi! ') + (ON && t !== ON.me ? P[t].name + ' yana otadi.' : 'Yana oting.'));
       } else {
-        foe.shots[i] = 1; beep(200, .1); render(); msg('Yaqin emas...');
+        foe.shots[i] = 1; beep(200, .1);
+        if (ON) { t ^= 1; render(); return; }
+        render(); msg('Yaqin emas...');
         setTimeout(() => { t ^= 1; handover('Telefonni ' + P[t].name + 'ga bering', render); }, 650);
       }
     }
@@ -761,37 +898,64 @@
       cv.style.width = wpx + 'px'; cv.style.height = wpx * HN + 'px'; cv.width = Math.round(wpx * dpr); cv.height = Math.round(wpx * HN * dpr); scale = cv.width;
     }
     const ptr = new Map(), keys = new Set();
-    const toN = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * WN, (e.clientY - r.top) / r.height * HN]; };
-    const own = (y) => (y > HN / 2 ? 0 : 1);
+    const net = ON, host = !net || net.me === 0, flip = !!net && net.me === 1; // ikkinchi telefonda maydon aylantirib ko'rsatiladi
+    const toN = (e) => { const r = cv.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * WN, y = (e.clientY - r.top) / r.height * HN; return flip ? [WN - x, HN - y] : [x, y]; };
+    const own = (y) => (net ? net.me : y > HN / 2 ? 0 : 1);
     cv.addEventListener('pointerdown', (e) => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* bo'sh */ } const p = toN(e); ptr.set(e.pointerId, { who: own(p[1]), p }); });
-    cv.addEventListener('pointermove', (e) => { const q = ptr.get(e.pointerId); if (q) q.p = toN(e); else if (e.pointerType === 'mouse') { const p = toN(e); ptr.set('m', { who: 0, p }); } });
+    cv.addEventListener('pointermove', (e) => { const q = ptr.get(e.pointerId); if (q) q.p = toN(e); else if (e.pointerType === 'mouse') { const p = toN(e); ptr.set('m', { who: net ? net.me : 0, p }); } });
     const up = (e) => ptr.delete(e.pointerId); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     const kd = (e) => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS'].includes(e.code)) { keys.add(e.code); e.preventDefault(); } };
     const ku = (e) => keys.delete(e.code);
     addEventListener('keydown', kd, true); addEventListener('keyup', ku, true);
     const st = cfg.init();
+    // onlayn: klaviatura doim o'z to'qmog'imni boshqaradi (ikkinchi telefonda yo'nalish teskari)
+    const ARROWS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'], WASD = ['KeyA', 'KeyD', 'KeyW', 'KeyS'];
+    const myKeys = () => { const k = new Set(); for (const c of keys) { const i = ARROWS.indexOf(c) >= 0 ? ARROWS.indexOf(c) : WASD.indexOf(c); if (i >= 0) k.add((net && net.me === 1 ? WASD : ARROWS)[flip ? [1, 0, 3, 2][i] : i]); } return k; };
+    let sendT = 0, gpos = null;
     function loop(ts) {
       raf = requestAnimationFrame(loop);
       const dt = Math.min(.033, (ts - (last || ts)) / 1000); last = ts;
       if (!over) {
         const target = [null, null];
         for (const q of ptr.values()) target[q.who] = q.p;
-        if (pause > 0) pause -= dt; else { const g = cfg.step(st, dt, target, keys); if (g === 0 || g === 1) { sc[g]++; setScore(sc[0], sc[1]); beep(g ? 330 : 660, .25, .06); pause = .8; cfg.reset(st, g); if (sc[g] >= 7) { over = true; finish(id, g, () => realtime(id, name, cfg)); } } }
+        if (host) {
+          if (net && net.rtIn && Array.isArray(net.rtIn.t)) target[1] = net.rtIn.t;
+          if (pause > 0) pause -= dt; else { const g = cfg.step(st, dt, target, net ? myKeys() : keys); if (g === 0 || g === 1) { sc[g]++; setScore(sc[0], sc[1]); beep(g ? 330 : 660, .25, .06); pause = .8; cfg.reset(st, g); if (sc[g] >= 7) { over = true; if (net) NETA.sendRt({ s: cfg.pack(st), sc, ov: g }); finish(id, g, () => realtime(id, name, cfg)); } } }
+          if (net && !over && (sendT -= dt) <= 0) { sendT = .05; NETA.sendRt({ s: cfg.pack(st), sc, ov: -1 }); }
+        } else {
+          // ikkinchi telefon: o'z to'qmog'ini darhol ko'radi, qolganini birinchi telefondan oladi
+          const k = myKeys(), km = keyMove(k, 'KeyA', 'KeyD', 'KeyW', 'KeyS');
+          if (!gpos) gpos = cfg.mine(st).slice();
+          if (target[1]) gpos = target[1].slice(); else if (km[0] || km[1]) { gpos[0] += km[0] * dt * 1.4; gpos[1] += km[1] * dt * 1.4; }
+          gpos = cfg.clampMine(gpos);
+          const R0 = net.rtIn;
+          if (R0 && R0.s && net.rtNew) { net.rtNew = false; cfg.unpack(st, R0.s); if (Array.isArray(R0.sc)) { sc = R0.sc.slice(); setScore(sc[0], sc[1]); } if (R0.ov === 0 || R0.ov === 1) { over = true; finish(id, R0.ov, () => realtime(id, name, cfg)); } }
+          else cfg.drift(st, dt);
+          cfg.setMine(st, gpos);
+          if ((sendT -= dt) <= 0) { sendT = .05; NETA.sendRt({ t: gpos.map((v) => Math.round(v * 1000) / 1000) }); }
+        }
       }
-      ctx.setTransform(scale, 0, 0, scale, 0, 0); cfg.draw(ctx, st, WN, HN);
+      if (flip) ctx.setTransform(-scale, 0, 0, -scale, scale * WN, scale * HN); else ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      cfg.draw(ctx, st, WN, HN);
     }
     fit(); const ro = new ResizeObserver(fit); ro.observe(body);
     raf = requestAnimationFrame(loop); setTurn(-1);
-    cur = { id, stop: () => { cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd, true); removeEventListener('keyup', ku, true); } };
+    cur = { id, test: { st, sc: () => sc, over: () => over }, stop: () => { cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd, true); removeEventListener('keyup', ku, true); } };
   }
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   function keyMove(keys, l, r, u, d) { return [(keys.has(r) ? 1 : 0) - (keys.has(l) ? 1 : 0), (keys.has(d) ? 1 : 0) - (keys.has(u) ? 1 : 0)]; }
   function startAirHockey() {
     const HN = 1.6, MR = .075, PR = .045, GW = .34;
     realtime('ah', 'Air hockey', {
-      help: 'Barmog‘ingiz bilan o‘z yarmingizdagi to‘qmoqni suring. 7 ta gol kiritgan yutadi.',
-      keys: 'Kompyuterda: pastki o‘yinchi sichqoncha yoki strelkalar, yuqoridagi W A S D.',
+      help: ON ? 'Barmog‘ingiz bilan pastdagi to‘qmog‘ingizni suring. 7 ta gol kiritgan yutadi.' : 'Barmog‘ingiz bilan o‘z yarmingizdagi to‘qmoqni suring. 7 ta gol kiritgan yutadi.',
+      keys: ON ? 'Kompyuterda: sichqoncha yoki strelkalar.' : 'Kompyuterda: pastki o‘yinchi sichqoncha yoki strelkalar, yuqoridagi W A S D.',
       init: () => ({ m: [{ x: .5, y: HN - .2, vx: 0, vy: 0 }, { x: .5, y: .2, vx: 0, vy: 0 }], p: { x: .5, y: HN / 2, vx: 0, vy: 0 } }),
+      pack: (s) => [s.m[0].x, s.m[0].y, s.m[1].x, s.m[1].y, s.p.x, s.p.y, s.p.vx, s.p.vy].map((v) => Math.round(v * 1000) / 1000),
+      unpack: (s, a) => { if (!Array.isArray(a)) return; s.m[0].x = a[0]; s.m[0].y = a[1]; s.p.x = a[4]; s.p.y = a[5]; s.p.vx = a[6]; s.p.vy = a[7]; },
+      drift: (s, dt) => { const p = s.p; p.x += p.vx * dt; p.y += p.vy * dt; if (p.x < PR || p.x > 1 - PR) { p.vx = -p.vx; p.x = clamp(p.x, PR, 1 - PR); } },
+      mine: (s) => [s.m[1].x, s.m[1].y],
+      clampMine: (g) => [clamp(g[0], MR, 1 - MR), clamp(g[1], MR, HN / 2 - MR)],
+      setMine: (s, g) => { s.m[1].x = g[0]; s.m[1].y = g[1]; },
       reset: (s, scorer) => { s.p = { x: .5, y: scorer === 0 ? HN / 2 - .2 : HN / 2 + .2, vx: 0, vy: 0 }; },
       step: (s, dt, target, keys) => {
         s.m.forEach((m, i) => {
@@ -831,10 +995,16 @@
   function startPong() {
     const HN = 1.6, PW = .24, PH = .025, BR = .02;
     realtime('pp', 'Ping-pong', {
-      help: 'O‘z yarmingizda barmog‘ingizni chapga-o‘ngga suring. 7 ochko olgan yutadi.',
-      keys: 'Kompyuterda: pastki o‘yinchi sichqoncha yoki ← →, yuqoridagi A va D.',
+      help: ON ? 'Barmog‘ingizni chapga-o‘ngga suring: pastdagi raketka sizniki. 7 ochko olgan yutadi.' : 'O‘z yarmingizda barmog‘ingizni chapga-o‘ngga suring. 7 ochko olgan yutadi.',
+      keys: ON ? 'Kompyuterda: sichqoncha yoki ← →.' : 'Kompyuterda: pastki o‘yinchi sichqoncha yoki ← →, yuqoridagi A va D.',
       init: () => ({ x: [.5, .5], b: { x: .5, y: HN / 2, vx: .35, vy: .75 } }),
-      reset: (s, scorer) => { s.b = { x: .5, y: HN / 2, vx: (Math.random() - .5) * .6, vy: scorer === 0 ? -.75 : .75 }; },
+      reset: (s, scorer) => { s.b = { x: .5, y: HN / 2, vx: (RND() - .5) * .6, vy: scorer === 0 ? -.75 : .75 }; },
+      pack: (s) => [s.x[0], s.x[1], s.b.x, s.b.y, s.b.vx, s.b.vy].map((v) => Math.round(v * 1000) / 1000),
+      unpack: (s, a) => { if (!Array.isArray(a)) return; s.x[0] = a[0]; s.b.x = a[2]; s.b.y = a[3]; s.b.vx = a[4]; s.b.vy = a[5]; },
+      drift: (s, dt) => { const b = s.b; b.x += b.vx * dt; b.y += b.vy * dt; if (b.x < BR || b.x > 1 - BR) { b.vx = -b.vx; b.x = clamp(b.x, BR, 1 - BR); } },
+      mine: (s) => [s.x[1], .08],
+      clampMine: (g) => [clamp(g[0], PW / 2, 1 - PW / 2), .08],
+      setMine: (s, g) => { s.x[1] = g[0]; },
       step: (s, dt, target, keys) => {
         for (const i of [0, 1]) {
           const k = i === 0 ? keyMove(keys, 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown') : keyMove(keys, 'KeyA', 'KeyD', 'KeyW', 'KeyS');
@@ -865,22 +1035,50 @@
   }
 
   /* ---------- Ochish va yopish ---------- */
-  function close() { stopCur(); root.classList.remove('on'); root.setAttribute('aria-hidden', 'true'); if (api.onClose) api.onClose(); }
+  const dropInvite = () => { if (NETA && body.querySelector('.gcwait')) NETA.cancel(); };
+  function close() { dropInvite(); leaveOnline(); stopCur(); root.classList.remove('on'); root.setAttribute('aria-hidden', 'true'); if (api.onClose) api.onClose(); }
   let api = {};
-  bBack.addEventListener('click', menu);
+  bBack.addEventListener('click', () => { leaveOnline(); menu(); });
   bClose.addEventListener('click', close);
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   window.GameClub = {
     open(o = {}) {
-      api = o; mount();
+      if (ON && root.classList.contains('on')) return; // onlayn o'yin davom etyapti
+      api = o; NETA = o.net || null; mount();
+      mode = NETA && NETA.can() && NETA.mateOn() ? 'online' : 'local';
       P[0].name = (o.p1 || 'Men').slice(0, 16); P[1].name = (o.p2 || 'Sherigim').slice(0, 16);
       root.classList.add('on'); root.setAttribute('aria-hidden', 'false'); menu();
-      const gg = o.game && GAMES.find((x) => x[0] === o.game); if (gg) gg[3]();
+      const gg = o.game && GAMES.find((x) => x[0] === o.game);
+      if (gg) { if (NETA && NETA.can()) mode === 'online' ? (NETA.invite(gg[0]), waiting(gg[0])) : gg[3](); else gg[3](); }
       setTimeout(() => bClose.focus(), 50);
     },
+    // Sayt chaqiradi: sherigingiz taklifni qabul qildi yoki sahifa qayta ochildi
+    startOnline(o) {
+      if (o.net) NETA = o.net;
+      if (!NETA) return;
+      if (ON && ON.seed === o.seed && ON.g === o.g) return;
+      if (o.p1) api = Object.assign({}, api, { p1: o.p1, p2: o.p2 });
+      P[0].name = (o.names[0] || 'O‘yinchi 1').slice(0, 16); P[1].name = (o.names[1] || 'O‘yinchi 2').slice(0, 16);
+      ON = { g: o.g, me: o.me, seed: o.seed | 0, n: 0, queue: [], over: false, rtIn: null, rtNew: false };
+      mount(); root.classList.add('on'); root.setAttribute('aria-hidden', 'false');
+      beginRound();
+    },
+    move: netMove,
+    rt(o) { if (ON && o) { ON.rtIn = o; ON.rtNew = true; } },
+    ended(text) {
+      if (!ON) { if (root.classList.contains('on') && body.querySelector('.gcwait')) { menu(); banner('Taklif qabul qilinmadi', text, null); } return; }
+      const wasOver = ON.over; ON = null; RND = Math.random; stopCur();
+      P[0].name = api.p1 || 'Men'; P[1].name = api.p2 || 'Sherigim';
+      const old = body.querySelector('.ban');
+      if (wasOver && old) { const a = old.querySelector('.gb.pri'); if (a) a.remove(); const p = old.querySelector('p'); if (p) p.textContent = text; }
+      else banner('O‘yin to‘xtadi', text, null);
+    },
     close,
+    inOnline: () => !!ON,
     isOpen: () => root.classList.contains('on'),
     games: GAMES.map((g) => g[0]),
+    names: Object.fromEntries(GAMES.map((g) => [g[0], g[1]])),
+    note(text) { const n = body.querySelector('.gcnet'); if (n && ON) n.textContent = text || 'Onlayn o‘yin: ' + P[0].name + ' va ' + P[1].name; },
     _start: (id) => { const g = GAMES.find((x) => x[0] === id); if (g) g[3](); },
     _cur: () => cur,
   };

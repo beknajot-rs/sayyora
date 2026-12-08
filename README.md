@@ -7,3 +7,11 @@ Ikki kishi uchun kichkina 3D sayyora. «Kichik shahzoda» ertagidan ilhomlangan.
 - `database.rules.json`: Firebase Realtime Database himoya qoidalari (konsolda o‘rnatilgan nusxasi)
 
 Sayyorada faqat ikki kishi yashaydi: birinchi ro‘yxatdan o‘tgan ikki hisob.
+
+## Ikki telefondan o‘ynash
+
+O‘yinlar klubida «Sherigim bilan (onlayn)» tanlanadi va o‘yin bosiladi. Sherigiga taklif boradi, u «O‘ynash»ni bossa, o‘yin ikkala telefonda boshlanadi.
+
+- `planet/gameMeta`: kim kimni qaysi o‘yinga chaqirdi va umumiy tasodif urug‘i (kartalar va toshlar ikkala telefonda bir xil tarqaladi)
+- `planet/gameMoves`: yurishlar ketma-ketligi, ikkala telefon ularni bir xil tartibda bajaradi
+- `planet/gameRt/{uid}`: air hockey va ping-pong uchun jonli holat; hisobni taklif qilgan telefon yuritadi

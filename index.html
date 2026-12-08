@@ -197,6 +197,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-o
 .card .act{margin-top:0}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 200px);z-index:9;transform:translate(-50%,8px);max-width:min(440px,calc(100% - 32px));padding:12px 18px;border-radius:16px;background:#221d44;border:1px solid var(--line);font-size:14.5px;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;box-shadow:0 12px 40px rgba(0,0,0,.4)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.invite{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);z-index:40;transform:translate(-50%,-14px);width:min(420px,calc(100% - 24px));padding:14px 16px;border-radius:20px;background:#221d44;border:1px solid var(--line);box-shadow:0 14px 44px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;display:flex;flex-direction:column;gap:12px}
+.invite.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.invite p{margin:0;font-size:15px;line-height:1.4}
+.invite p b{color:#ffd36b}
+.invite div{display:flex;gap:8px}
+.invite button{flex:1;min-height:46px;border-radius:14px;border:0;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.invite .yes{background:#ff8fa3;color:#2b0f1b}
+.invite .no{background:rgba(255,255,255,.09);color:inherit}
 .fade{position:fixed;inset:0;z-index:6;background:#0b0a1f;opacity:0;pointer-events:none;transition:opacity .25s}
 .fade.on{opacity:1}
 .home{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .4s}
@@ -278,6 +286,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-o
 textarea.inp{min-height:180px;resize:vertical;line-height:1.5}
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="invite" id="invite" role="alertdialog" aria-labelledby="invT" aria-hidden="true"><p id="invT"></p><div><button type="button" class="yes" id="invYes">O‘ynash</button><button type="button" class="no" id="invNo">Keyinroq</button></div></div>
 <div class="fade" id="fade"></div>
 
 <div class="home" id="home" aria-hidden="true">
@@ -2857,7 +2866,7 @@ function gcOpen() { return !!(window.GameClub && window.GameClub.isOpen()); }
 function openGames(id) {
   if (!window.GameClub) { toast('O‘yinlar yuklanmadi. Sahifani yangilab ko‘ring.'); return; }
   inp.keys.clear(); inp.jx = inp.jy = 0; knob.style.transform = ''; tip.classList.remove('on');
-  window.GameClub.open({ p1: (me.cfg && me.cfg.name) || 'Men', p2: (mate.cfg && mate.cfg.name) || 'Sherigim', game: id });
+  window.GameClub.open({ p1: (me.cfg && me.cfg.name) || 'Men', p2: (mate.cfg && mate.cfg.name) || 'Sherigim', game: id, net: NET.on ? gameNet() : null });
 }
 function homePick(cx, cy) {
   const r = canvas.getBoundingClientRect();
@@ -3296,6 +3305,7 @@ async function netStart() {
     refreshArt(); if (openSheet === drawEl && !$('#dGallery').hidden) renderGallery();
   }));
   NET.offs.push(D.onValue(pref('books'), (sn) => { NET.books = listOf(sn.val()).filter((b) => typeof b.title === 'string' && typeof b.text === 'string'); }));
+  NET.offs.push(D.onValue(pref('gameMeta'), (sn) => onRoom(sn.val())));
   $('#bChat').hidden = false; syncBadge();
   return mine && mine.cfg && (mine.cfg.role === 'ayol' || mine.cfg.role === 'erkak') ? mine.cfg : null;
 }
@@ -3308,16 +3318,114 @@ function watchMate(uid) {
     if (state === 'ward' && draft && canSwitchRole() && (!draft.role || draft.role === v.cfg.role)) { draft = Object.assign(clone(DEFAULT_AV[v.cfg.role === 'ayol' ? 'erkak' : 'ayol']), { name: draft.name }); setPreview(draft); syncWard(); }
   }));
   NET.offs.push(D.onValue(pref('pos/' + uid), (sn) => { NET.rem = sn.val(); }));
-  NET.offs.push(D.onValue(pref('online/' + uid), (sn) => { const was = NET.mateOn; NET.mateOn = sn.val() === true; updMateTag(); if (NET.mateOn && !was && state === 'play' && mate.cfg) toast(mate.cfg.name + ' sayyoraga keldi!'); }));
+  NET.offs.push(D.onValue(pref('online/' + uid), (sn) => {
+    const was = NET.mateOn; NET.mateOn = sn.val() === true; updMateTag(); if (NET.mateOn && !was && state === 'play' && mate.cfg) toast(mate.cfg.name + ' sayyoraga keldi!');
+    if (window.GameClub && window.GameClub.inOnline() && was !== NET.mateOn) window.GameClub.note(NET.mateOn ? '' : mateName() + ' bilan aloqa uzildi. Qaytishini kuting…');
+  }));
 }
 function netStop() {
   if (!NET.on) return;
+  if (window.GameClub && window.GameClub.inOnline()) window.GameClub.close(); // sherigiga "chiqdi" deb xabar boradi
+  gDetach(); hideInvite(); GM.meta = null; GM.inv = '';
   NET.offs.forEach((f) => { try { f(); } catch (e) { /* bo'sh */ } }); NET.offs = [];
   try { NET.D.remove(pref('online/' + NET.uid)); } catch (e) { /* bo'sh */ }
   Object.assign(NET, { on: false, uid: null, mateUid: null, cfgMate: null, rem: null, mateOn: false, chat: [], unread: 0, letters: new Map(), arts: null, books: null, lastStr: '' });
   disposeAvatar(mate.av); mate.av = null; mate.cfg = null; mate.riding = null; mate.sitting = null;
   $('#bChat').hidden = true; refreshArt();
 }
+/* O'yinlar klubi: ikki telefondan birga o'ynash
+   planet/gameMeta — kim kimni qaysi o'yinga chaqirdi (invite → play → end), umumiy tasodif urug'i (seed)
+   planet/gameMoves — yurishlar ketma-ketligi: har ikki telefon bir xil tartibda bajaradi
+   planet/gameRt/{uid} — air hockey va ping-pong uchun jonli holat (sekundiga 20 marta) */
+const GM = { meta: null, key: '', inv: '', asked: '', offs: [], shown: '' };
+const gameKey = (m) => (m && m.g && m.seed ? m.g + ':' + m.seed : '');
+const mateName = () => (mate.cfg && mate.cfg.name) || 'Sherigingiz';
+const myName = () => (me.cfg && me.cfg.name) || 'Men';
+const gameTitle = (g) => (window.GameClub && window.GameClub.names && window.GameClub.names[g]) || 'o‘yin';
+function gameNet() {
+  const D = NET.D;
+  return {
+    can: () => NET.on && !!NET.mateUid,
+    mateOn: () => NET.mateOn,
+    invite(g) {
+      const seed = 1 + ((Math.random() * 2147483646) | 0); GM.inv = g + ':' + seed;
+      D.update(D.ref(NET.db, 'planet'), { gameMeta: { g, host: NET.uid, guest: NET.mateUid, seed, st: 'invite', t: D.serverTimestamp() }, gameMoves: null, gameRt: null })
+        .catch(() => toast('Taklif yuborilmadi. Internetni tekshiring.'));
+    },
+    cancel() { const m = GM.meta; GM.inv = ''; if (m && m.host === NET.uid && m.st === 'invite') D.remove(pref('gameMeta')).catch(() => {}); },
+    send(m) { D.push(pref('gameMoves'), m).catch(() => { if (window.GameClub) window.GameClub.note('Yurish yuborilmadi. Internetni tekshiring.'); }); },
+    sendRt(o) { D.set(pref('gameRt/' + NET.uid), o).catch(() => {}); },
+    leave() {
+      const m = GM.meta; GM.inv = '';
+      if (m && m.st === 'play' && gameKey(m) === GM.key) D.update(pref('gameMeta'), { st: 'end', by: NET.uid }).catch(() => {});
+      gDetach();
+    },
+  };
+}
+function onRoom(m) {
+  GM.meta = m;
+  const gc = window.GameClub, seat = !m ? -1 : m.host === NET.uid ? 0 : m.guest === NET.uid ? 1 : -1, key = gameKey(m);
+  if (seat < 0) { // o'yin yopildi yoki bekor qilindi
+    hideInvite();
+    if (GM.key) { gDetach(); if (gc && gc.inOnline()) gc.ended(mateName() + ' o‘yinni yopdi.'); }
+    return;
+  }
+  if (GM.key && GM.key !== key) { gDetach(); if (gc && gc.inOnline()) gc.ended(mateName() + ' boshqa o‘yin tanladi.'); }
+  if (m.st === 'invite') { if (seat === 1) roomAsk(); else hideInvite(); return; }
+  if (GM.shown === key && invEl.dataset.k === 'invite') hideInvite();
+  if (m.st === 'play') {
+    if (GM.key === key) return;
+    if (GM.inv === key) { gBegin(m); return; }
+    roomAsk(); return;
+  }
+  if (m.st === 'end' && GM.key === key) { gDetach(); if (m.by !== NET.uid && gc && gc.inOnline()) gc.ended(mateName() + ' o‘yindan chiqdi.'); return; }
+  if (m.st === 'no' && seat === 0 && GM.inv === key) { GM.inv = ''; if (gc && gc.isOpen()) gc.ended(mateName() + ' hozir o‘ynay olmaydi. Keyinroq taklif qiling.'); }
+}
+// Taklif yoki "davom etasizmi?" savoli faqat sayyorada yurganda chiqadi (kiyinish xonasida emas)
+function roomAsk() {
+  const m = GM.meta, key = gameKey(m);
+  if (!m || !NET.on || state !== 'play' || !key || GM.shown === key) return;
+  if (m.st === 'invite' && m.guest === NET.uid) { showInvite('invite'); return; }
+  // sahifa yangilangan, o'yin esa tugamagan: davom ettirishni bir marta so'raymiz (eski o'yinlarni emas)
+  const fresh = typeof m.t !== 'number' || Date.now() - m.t < 6 * 3600e3;
+  if (m.st === 'play' && fresh && GM.key !== key && GM.inv !== key && GM.asked !== key && (m.host === NET.uid || m.guest === NET.uid)) { GM.asked = key; showInvite('resume'); }
+}
+setInterval(roomAsk, 1500);
+function gBegin(m) {
+  const D = NET.D, gc = window.GameClub, key = gameKey(m), seat = m.host === NET.uid ? 0 : 1;
+  if (!gc) { toast('O‘yinlar yuklanmadi. Sahifani yangilab ko‘ring.'); return; }
+  gDetach(); GM.key = key; GM.inv = key; hideInvite();
+  inp.keys.clear(); inp.jx = inp.jy = 0; knob.style.transform = ''; tip.classList.remove('on');
+  if (openSheet) hideSheet(openSheet);
+  gc.startOnline({ g: m.g, me: seat, seed: m.seed, names: seat === 0 ? [myName(), mateName()] : [mateName(), myName()], net: gameNet(), p1: myName(), p2: mateName() });
+  GM.offs.push(D.onChildAdded(pref('gameMoves'), (sn) => { if (GM.key === key && window.GameClub) window.GameClub.move(sn.val()); }));
+  GM.offs.push(D.onValue(pref('gameRt/' + (seat === 0 ? m.guest : m.host)), (sn) => { const v = sn.val(); if (GM.key === key && v && window.GameClub) window.GameClub.rt(v); }));
+}
+function gDetach() { GM.offs.forEach((f) => { try { f(); } catch (e) { /* bo'sh */ } }); GM.offs = []; GM.key = ''; }
+const invEl = $('#invite');
+function showInvite(kind) {
+  const m = GM.meta; if (!m) return;
+  GM.shown = gameKey(m); invEl.dataset.k = kind;
+  const t = $('#invT'); t.textContent = '';
+  const b = document.createElement('b'); b.textContent = gameTitle(m.g);
+  if (kind === 'invite') t.append(mateName() + ' sizni ', b, ' o‘yiniga chaqiryapti. Har biringiz o‘z telefoningizda o‘ynaysiz.');
+  else t.append(b, ' o‘yini tugallanmay qolgan. Davom ettirasizmi?');
+  $('#invYes').textContent = kind === 'invite' ? 'O‘ynash' : 'Davom etish';
+  $('#invNo').textContent = kind === 'invite' ? 'Keyinroq' : 'Tugatish';
+  invEl.classList.add('on'); invEl.setAttribute('aria-hidden', 'false');
+  if (kind === 'invite') { ping(); try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch (e) { /* bo'sh */ } }
+  setTimeout(() => { if (invEl.classList.contains('on')) $('#invYes').focus({ preventScroll: true }); }, 60);
+}
+function hideInvite() { invEl.classList.remove('on'); invEl.setAttribute('aria-hidden', 'true'); GM.shown = ''; }
+$('#invYes').addEventListener('click', () => {
+  const m = GM.meta, k = invEl.dataset.k; hideInvite(); if (!m || !NET.on) return;
+  if (k === 'invite') { GM.inv = gameKey(m); NET.D.update(pref('gameMeta'), { st: 'play' }).catch(() => toast('Ulanib bo‘lmadi. Internetni tekshiring.')); }
+  else gBegin(m);
+});
+$('#invNo').addEventListener('click', () => {
+  const m = GM.meta, k = invEl.dataset.k; hideInvite(); if (!m || !NET.on) return;
+  NET.D.update(pref('gameMeta'), k === 'invite' ? { st: 'no' } : { st: 'end', by: NET.uid }).catch(() => {});
+});
 function updMateTag() { tagMate.textContent = mate.cfg ? mate.cfg.name + (NET.mateUid && !NET.mateOn ? ' · uzoqda' : '') : ''; }
 // Mening holatim: sekundiga 6 martagacha, o'zgarmasa har 8 soniyada
 function netSend() {
