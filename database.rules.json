@@ -2,15 +2,46 @@
   "rules": {
     "members": {
       ".read": true,
-      "a": { ".write": "auth != null && !data.exists() && newData.val() === auth.uid && auth.token.email === 'munisxon@bemunora.app'" },
-      "b": { ".write": "auth != null && !data.exists() && newData.val() === auth.uid && auth.token.email === 'behruz@bemunora.app'" }
+      "a": {
+        ".write": "auth != null && !data.exists() && newData.val() === auth.uid && auth.token.email === 'munisxon@bemunora.app'"
+      },
+      "b": {
+        ".write": "auth != null && !data.exists() && newData.val() === auth.uid && auth.token.email === 'behruz@bemunora.app'"
+      }
     },
     "planet": {
       ".read": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid)",
       ".write": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid)",
-      "chat": { "$m": { ".validate": "newData.hasChildren(['from', 'text']) && newData.child('from').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 500" } },
-      "letters": { "$m": { ".validate": "newData.hasChildren(['from', 'text']) && newData.child('text').isString() && newData.child('text').val().length <= 5000" } },
-      "arts": { "$a": { ".validate": "newData.child('d').isString() && newData.child('d').val().length < 700000" } }
+      "chat": {
+        "$m": {
+          ".validate": "newData.hasChildren(['from', 'text']) && newData.child('from').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 500"
+        }
+      },
+      "letters": {
+        "$m": {
+          ".validate": "newData.hasChildren(['from', 'text']) && newData.child('text').isString() && newData.child('text').val().length <= 5000"
+        }
+      },
+      "arts": {
+        "$a": {
+          ".validate": "newData.child('d').isString() && newData.child('d').val().length < 700000"
+        }
+      },
+      "chatImgs": {
+        "$k": {
+          ".validate": "newData.hasChildren(['d', 'from']) && newData.child('from').val() === auth.uid && newData.child('d').isString() && newData.child('d').val().beginsWith('data:image/') && newData.child('d').val().length < 900000"
+        }
+      },
+      "chatRead": {
+        "$u": {
+          ".validate": "$u === auth.uid && newData.isNumber()"
+        }
+      },
+      "typing": {
+        "$u": {
+          ".validate": "$u === auth.uid && newData.isBoolean()"
+        }
+      }
     }
   }
 }

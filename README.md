@@ -15,3 +15,10 @@ O‘yinlar klubida «Sherigim bilan (onlayn)» tanlanadi va o‘yin bosiladi. Sh
 - `planet/gameMeta`: kim kimni qaysi o‘yinga chaqirdi va umumiy tasodif urug‘i (kartalar va toshlar ikkala telefonda bir xil tarqaladi)
 - `planet/gameMoves`: yurishlar ketma-ketligi, ikkala telefon ularni bir xil tartibda bajaradi
 - `planet/gameRt/{uid}`: air hockey va ping-pong uchun jonli holat; hisobni taklif qilgan telefon yuritadi
+
+## Yozishma
+
+- `planet/chat`: xabarlar (matn yoki rasm), `planet/chatImgs/{kalit}`: rasmning o‘zi (telefonda 1280 px gacha kichraytirilgan JPEG)
+- `planet/chatRead/{uid}`: har kim sherigining qaysi xabarigacha o‘qiganini yozadi. Shundan ✓ (yuborildi) va ✓✓ (o‘qildi) chiqadi
+- `planet/typing/{uid}`: «yozmoqda…»
+- O‘yinlar klubida tepada «Chat» tugmasi va oxirgi xabar ko‘rinib turadi

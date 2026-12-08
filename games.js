@@ -23,6 +23,16 @@
 .gch h2{flex:1;min-width:0;font:700 19px/1.2 Comfortaa,sans-serif;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gci{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.09);color:inherit;cursor:pointer;display:grid;place-items:center}
 .gci svg{width:18px;height:18px}
+.gci.gcc{position:relative;width:auto;padding:0 14px 0 12px;border-radius:999px;gap:6px;display:flex;align-items:center;font-weight:700;font-size:14px}
+.gci.gcc b{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ff8fa3;color:#2b0f1b;font-size:11.5px;line-height:20px;text-align:center}
+.gcline{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:6px 14px;border:0;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);color:inherit;font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.gcline.new{background:rgba(255,143,163,.14)}
+.gcline svg.ic{width:16px;height:16px;flex:none;opacity:.7}
+.gcline b{flex:none;font-weight:700}
+.gcline span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ddd8f5}
+.gcline.typ span{color:#8fe3a6}
+.gcline i{flex:none;display:inline-flex;color:rgba(255,255,255,.55)}.gcline i.read{color:#7fd8ff}.gcline i svg{width:17px;height:12px}.gcline i.pend svg{width:12px}
+.gc.hasline{--bs:min(92vw,calc(100vh - 290px),520px)}
 .gcp{display:flex;gap:8px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.1)}
 .pl{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:2px solid transparent;font-weight:700;font-size:14px;transition:border-color .2s,background .2s}
 .pl.turn{border-color:var(--pc);background:rgba(255,255,255,.1)}
@@ -134,10 +144,38 @@
   const bBack = el('button', 'gci'); bBack.type = 'button'; bBack.innerHTML = ICON_BACK; bBack.setAttribute('aria-label', 'O‘yinlar ro‘yxati');
   const title = el('h2', '', 'O‘yinlar klubi');
   const bClose = el('button', 'gci'); bClose.type = 'button'; bClose.innerHTML = ICON_X; bClose.setAttribute('aria-label', 'Yopish');
-  head.append(bBack, title, bClose);
+  // Yozishma: tepada tugma va oxirgi xabar (sayt beradi: api.onChat, GameClub.chat(...))
+  const ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-11.1 6.6L4 20.5l1.4-4.6A7.5 7.5 0 1 1 20 12.5z"/></svg>';
+  const bChat = el('button', 'gci gcc'); bChat.type = 'button'; bChat.hidden = true; bChat.setAttribute('aria-label', 'Yozishma');
+  bChat.innerHTML = ICON_CHAT + '<span>Chat</span>'; const chBadge = el('b'); chBadge.hidden = true; bChat.append(chBadge);
+  head.append(bBack, title, bChat, bClose);
+  const line = el('button', 'gcline'); line.type = 'button'; line.hidden = true;
   const bar = el('div', 'gcp');
   const body = el('div', 'gcbody');
-  box.append(head, bar, body); root.append(box);
+  box.append(head, line, bar, body); root.append(box);
+  let chatInfo = null;
+  const openChatFn = () => { if (api.onChat) api.onChat(); };
+  bChat.addEventListener('click', openChatFn); line.addEventListener('click', openChatFn);
+  const CK1 = '<svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.6l3.4 3.4L12.5 2.4"/></svg>';
+  const CK2 = '<svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.6l3.4 3.4L11.5 2.4"/><path d="M8.6 9.4l.6.6 7.1-7.6"/></svg>';
+  const CLK = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="4.7"/><path d="M6 3.4V6l1.7 1.1"/></svg>';
+  function drawChat() {
+    const o = chatInfo, can = !!(o && api.onChat);
+    bChat.hidden = !can;
+    const show = can && !!(o.text || o.typing);
+    line.hidden = !show; root.classList.toggle('hasline', show);
+    if (!can) return;
+    chBadge.hidden = !o.unread; chBadge.textContent = o.unread > 9 ? '9+' : String(o.unread);
+    bChat.setAttribute('aria-label', 'Yozishma' + (o.unread ? ', ' + o.unread + ' ta yangi xabar' : ''));
+    if (!show) return;
+    line.textContent = ''; line.classList.toggle('new', o.unread > 0); line.classList.toggle('typ', !!o.typing);
+    const ic = document.createElement('span'); ic.innerHTML = ICON_CHAT; const svg = ic.firstChild; svg.setAttribute('class', 'ic'); line.append(svg);
+    if (o.typing) line.append(el('b', '', o.mateName), el('span', '', 'yozmoqda…'));
+    else {
+      line.append(el('b', '', o.who + ':'), el('span', '', o.text));
+      if (o.st) { const i = el('i', o.st); i.innerHTML = o.st === 'read' ? CK2 : o.st === 'sent' ? CK1 : CLK; i.setAttribute('role', 'img'); i.setAttribute('aria-label', o.st === 'read' ? 'o‘qildi' : o.st === 'sent' ? 'yuborildi' : 'yuborilmoqda'); line.append(i); }
+    }
+  }
   const mount = () => { if (!root.isConnected) document.body.appendChild(root); };
 
   const P = [{ name: 'Men', color: '#ff8fa3' }, { name: 'Sherigim', color: '#7fb2ff' }];
@@ -904,7 +942,7 @@
     cv.addEventListener('pointerdown', (e) => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* bo'sh */ } const p = toN(e); ptr.set(e.pointerId, { who: own(p[1]), p }); });
     cv.addEventListener('pointermove', (e) => { const q = ptr.get(e.pointerId); if (q) q.p = toN(e); else if (e.pointerType === 'mouse') { const p = toN(e); ptr.set('m', { who: net ? net.me : 0, p }); } });
     const up = (e) => ptr.delete(e.pointerId); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    const kd = (e) => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS'].includes(e.code)) { keys.add(e.code); e.preventDefault(); } };
+    const kd = (e) => { if (e.target && e.target.closest && e.target.closest('input,textarea')) return; if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS'].includes(e.code)) { keys.add(e.code); e.preventDefault(); } };
     const ku = (e) => keys.delete(e.code);
     addEventListener('keydown', kd, true); addEventListener('keyup', ku, true);
     const st = cfg.init();
@@ -1044,7 +1082,7 @@
   window.GameClub = {
     open(o = {}) {
       if (ON && root.classList.contains('on')) return; // onlayn o'yin davom etyapti
-      api = o; NETA = o.net || null; mount();
+      api = o; NETA = o.net || null; mount(); drawChat();
       mode = NETA && NETA.can() && NETA.mateOn() ? 'online' : 'local';
       P[0].name = (o.p1 || 'Men').slice(0, 16); P[1].name = (o.p2 || 'Sherigim').slice(0, 16);
       root.classList.add('on'); root.setAttribute('aria-hidden', 'false'); menu();
@@ -1058,6 +1096,7 @@
       if (!NETA) return;
       if (ON && ON.seed === o.seed && ON.g === o.g) return;
       if (o.p1) api = Object.assign({}, api, { p1: o.p1, p2: o.p2 });
+      if (o.onChat) api = Object.assign({}, api, { onChat: o.onChat });
       P[0].name = (o.names[0] || 'O‘yinchi 1').slice(0, 16); P[1].name = (o.names[1] || 'O‘yinchi 2').slice(0, 16);
       ON = { g: o.g, me: o.me, seed: o.seed | 0, n: 0, queue: [], over: false, rtIn: null, rtNew: false };
       mount(); root.classList.add('on'); root.setAttribute('aria-hidden', 'false');
@@ -1075,6 +1114,7 @@
     },
     close,
     inOnline: () => !!ON,
+    chat(o) { chatInfo = o || null; drawChat(); },
     isOpen: () => root.classList.contains('on'),
     games: GAMES.map((g) => g[0]),
     names: Object.fromEntries(GAMES.map((g) => [g[0], g[1]])),
