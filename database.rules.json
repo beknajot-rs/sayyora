@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "members": {
+      ".read": "auth != null",
+      "a": { ".write": "auth != null && !data.exists() && newData.val() === auth.uid" },
+      "b": { ".write": "auth != null && !data.exists() && newData.val() === auth.uid && root.child('members/a').exists() && root.child('members/a').val() !== auth.uid" }
+    },
+    "planet": {
+      ".read": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid)",
+      ".write": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid)",
+      "chat": { "$m": { ".validate": "newData.hasChildren(['from', 'text']) && newData.child('from').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 500" } },
+      "letters": { "$m": { ".validate": "newData.hasChildren(['from', 'text']) && newData.child('text').isString() && newData.child('text').val().length <= 5000" } },
+      "arts": { "$a": { ".validate": "newData.child('d').isString() && newData.child('d').val().length < 700000" } }
+    }
+  }
+}
