@@ -22,3 +22,10 @@ O‘yinlar klubida «Sherigim bilan (onlayn)» tanlanadi va o‘yin bosiladi. Sh
 - `planet/chatRead/{uid}`: har kim sherigining qaysi xabarigacha o‘qiganini yozadi. Shundan ✓ (yuborildi) va ✓✓ (o‘qildi) chiqadi
 - `planet/typing/{uid}`: «yozmoqda…»
 - O‘yinlar klubida tepada «Chat» tugmasi va oxirgi xabar ko‘rinib turadi
+
+## Ilova (PWA)
+
+- `manifest.webmanifest`: nomi, belgisi, to‘liq ekranda ochilishi
+- `sw.js`: sahifa qobig‘ini saqlaydi; o‘z fayllarimiz avval internetdan olinadi (yangilanish darhol keladi), three.js, Firebase kutubxonasi va shriftlar saqlangan nusxadan
+- `icons/`: ilova belgilari (Android uchun maskable ham bor)
+- O‘rnatish: Android’da Chrome → «Ilovani o‘rnatish», iPhone’da Safari → Ulashish → «Uy ekraniga qo‘shish»
