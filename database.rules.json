@@ -11,36 +11,44 @@
     },
     "planet": {
       ".read": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid)",
-      ".write": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid)",
       "chat": {
         "$m": {
+          ".write": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid) && !data.exists()",
           ".validate": "newData.hasChildren(['from', 'text']) && newData.child('from').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 500"
+        }
+      },
+      "chatImgs": {
+        "$k": {
+          ".write": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid) && !data.exists()",
+          ".validate": "newData.hasChildren(['d', 'from']) && newData.child('from').val() === auth.uid && newData.child('d').isString() && newData.child('d').val().beginsWith('data:image/') && newData.child('d').val().length < 900000"
         }
       },
       "letters": {
         "$m": {
+          ".write": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid) && newData.exists()",
           ".validate": "newData.hasChildren(['from', 'text']) && newData.child('text').isString() && newData.child('text').val().length <= 5000"
         }
       },
       "arts": {
         "$a": {
+          ".write": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid)",
           ".validate": "newData.child('d').isString() && newData.child('d').val().length < 700000"
-        }
-      },
-      "chatImgs": {
-        "$k": {
-          ".validate": "newData.hasChildren(['d', 'from']) && newData.child('from').val() === auth.uid && newData.child('d').isString() && newData.child('d').val().beginsWith('data:image/') && newData.child('d').val().length < 900000"
         }
       },
       "chatRead": {
         "$u": {
+          ".write": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid)",
           ".validate": "$u === auth.uid && newData.isNumber()"
         }
       },
       "typing": {
         "$u": {
+          ".write": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid)",
           ".validate": "$u === auth.uid && newData.isBoolean()"
         }
+      },
+      "$other": {
+        ".write": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid)"
       }
     }
   }

@@ -29,3 +29,10 @@ O‘yinlar klubida «Sherigim bilan (onlayn)» tanlanadi va o‘yin bosiladi. Sh
 - `sw.js`: sahifa qobig‘ini saqlaydi; o‘z fayllarimiz avval internetdan olinadi (yangilanish darhol keladi), three.js, Firebase kutubxonasi va shriftlar saqlangan nusxadan
 - `icons/`: ilova belgilari (Android uchun maskable ham bor)
 - O‘rnatish: Android’da Chrome → «Ilovani o‘rnatish», iPhone’da Safari → Ulashish → «Uy ekraniga qo‘shish»
+
+## Mehr va o‘tirish
+
+- `planet/love`: qo‘l ushlashish, quchoqlashish, o‘pish so‘rovi. Biri so‘raydi, ikkinchisi «Roziman» desagina boshlanadi; har kim istagan payt to‘xtatadi
+- Bino ichidagi o‘rindiqlar (`BSEAT`): uyda kreslo, deraza oldi, oshxona stullari, karavot; kutubxona stullari; kinoteatr o‘rindiqlari; o‘yinlar klubidagi pufik va divan
+- Bino ichida ham yozishma tugmasi, yangi xabar tepada qisqa chiqadi; eski xabarlar yuqoriga surilganda yuklanadi
+- `database.rules.json`: xabar va rasmlarni faqat qo‘shish mumkin, o‘chirib yoki o‘zgartirib bo‘lmaydi

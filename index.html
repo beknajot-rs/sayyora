@@ -216,6 +216,20 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-o
 .invite button{flex:1;min-height:46px;border-radius:14px;border:0;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .invite .yes{background:#ff8fa3;color:#2b0f1b}
 .invite .no{background:rgba(255,255,255,.09);color:inherit}
+.invite.ask{z-index:41}
+.peek{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);z-index:36;transform:translate(-50%,-10px);display:flex;gap:6px;align-items:center;max-width:min(420px,calc(100% - 28px));min-height:46px;padding:8px 16px;border-radius:16px;border:1px solid var(--line);background:#221d44;color:var(--ink);font:inherit;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transition:opacity .25s,transform .25s;cursor:pointer;text-align:left}
+.peek.on{opacity:1;transform:translate(-50%,0)}
+.peek b{flex:none;color:#ffd36b}
+.peek span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e7e2fb}
+.lovebtn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;border:1.5px solid var(--rose);background:rgba(43,15,27,.72);color:#ffd0da;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:pop .25s}
+.lovebtn svg{width:18px;height:18px;color:var(--rose)}
+.lovebtn[hidden]{display:none}
+.lovegrid{display:flex;flex-direction:column;gap:10px}
+.lovegrid button{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.lovegrid button:active{transform:scale(.98)}
+.lovegrid i{font-style:normal;font-size:28px;line-height:1}
+.lovegrid b{display:block;font-size:16px}
+.lovegrid small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
 .fade{position:fixed;inset:0;z-index:6;background:#0b0a1f;opacity:0;pointer-events:none;transition:opacity .25s}
 .fade.on{opacity:1}
 .home{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .4s}
@@ -227,6 +241,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-o
 .htabs button{flex:none;height:40px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--soft);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
 .htabs button[aria-selected=true]{background:var(--ink);color:#1d1842}
 .htop .ib{margin-left:auto;flex:none}
+.htop .ib+.ib{margin-left:0}
 .hhint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);text-align:center;margin:0;padding:0 24px;font-size:14px;color:var(--soft);text-shadow:0 1px 8px rgba(0,0,0,.7)}
 .sheet{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 10px);background:rgba(8,6,24,.62);opacity:0;pointer-events:none;transition:opacity .3s}
 .sheet.on{opacity:1;pointer-events:auto}
@@ -297,6 +312,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-o
 textarea.inp{min-height:180px;resize:vertical;line-height:1.5}
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="invite ask" id="ask" role="alertdialog" aria-labelledby="askT" aria-hidden="true"><p id="askT"></p><div><button type="button" class="yes" id="askYes">Roziman</button><button type="button" class="no" id="askNo">Hozir emas</button></div></div>
+<button type="button" class="peek" id="peek" hidden><b id="peekN"></b><span id="peekT"></span></button>
 <div class="invite" id="invite" role="alertdialog" aria-labelledby="invT" aria-hidden="true"><p id="invT"></p><div><button type="button" class="yes" id="invYes">O‘ynash</button><button type="button" class="no" id="invNo">Keyinroq</button></div></div>
 <div class="fade" id="fade"></div>
 
@@ -305,6 +322,7 @@ textarea.inp{min-height:180px;resize:vertical;line-height:1.5}
     <div class="htabs" role="tablist" aria-label="Xonalar">
       <button type="button" role="tab" data-room="0">Yotoqxona</button><button type="button" role="tab" data-room="1">O‘qish xonasi</button><button type="button" role="tab" data-room="2">Oshxona</button>
     </div>
+    <button class="ib" id="hChat" aria-label="Yozishma" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-11.1 6.6L4 20.5l1.4-4.6A7.5 7.5 0 1 1 20 12.5z"/></svg><span>Yozishma</span><b class="badge" id="hBadge" hidden>0</b></button>
     <button class="ib" id="hOut" aria-label="Tashqariga chiqish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 8l-4 4 4 4M5 12h10"/></svg><span>Tashqariga</span></button>
   </div>
   <p class="hhint" id="hHint"></p>
@@ -367,6 +385,7 @@ body.inside .pad{bottom:calc(env(safe-area-inset-bottom) + 52px)}
 <div class="pad" id="pad">
   <div class="joy" id="joy" role="application" aria-label="Yurish uchun joystik: suring"><i></i></div>
   <div class="padR">
+    <button class="lovebtn" id="bLove" type="button" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5S3.5 15.2 3.5 9.3A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 8.5 1.9c0 5.9-8.5 11.2-8.5 11.2z"/></svg><span id="bLoveT">Sherigim bilan</span></button>
     <button class="prompt" id="prompt" type="button" hidden></button>
     <button class="ib" id="bCam" type="button" aria-label="Kamerani avatarim ortiga qo‘yish"><svg class="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><svg class="i-me" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span>Avatarim</span></button>
   </div>
@@ -377,6 +396,17 @@ body.inside .pad{bottom:calc(env(safe-area-inset-bottom) + 52px)}
 .setb h4:first-child{margin-top:0}
 .setb .hint{margin-top:8px}
 </style>
+<div class="sheet" id="loveS" aria-hidden="true" role="dialog" aria-labelledby="lvT">
+  <div class="sbox" style="width:min(420px,100%)">
+    <div class="shead"><h2 id="lvT">Sherigim bilan</h2><button class="sx" data-close aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sbody lovegrid">
+      <button type="button" data-love="hand"><i aria-hidden="true">🤝</i><span><b>Qo‘l ushlashish</b><small>Yonma-yon birga yurasiz</small></span></button>
+      <button type="button" data-love="hug"><i aria-hidden="true">🤗</i><span><b>Quchoqlashish</b><small>Mahkam quchoqlab olasiz</small></span></button>
+      <button type="button" data-love="kiss"><i aria-hidden="true">😘</i><span><b>O‘pish</b><small>Kichkina bo‘sa</small></span></button>
+      <p class="hint">Sherigingizga so‘rov boradi. U «Roziman» desa, boshlanadi.</p>
+    </div>
+  </div>
+</div>
 <div class="sheet" id="app" aria-hidden="true" role="dialog" aria-labelledby="apT">
   <div class="sbox" style="width:min(440px,100%)">
     <div class="shead"><h2 id="apT">Telefonga o‘rnatish</h2><button class="sx" data-close aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -2396,6 +2426,7 @@ let openSheet = null;
 function showSheet(s) { if (openSheet && openSheet !== s) hideSheet(openSheet); s.classList.add('on'); s.setAttribute('aria-hidden', 'false'); openSheet = s; }
 function hideSheet(s) {
   s.classList.remove('on'); s.setAttribute('aria-hidden', 'true'); if (openSheet === s) openSheet = null;
+  if (s.contains(document.activeElement)) document.activeElement.blur(); // yopilgan oynadagi maydon strelkalarni ushlab qolmasin
   if (s === chatEl) stopTyping();
   if (s === cookEl) { cancelAnimationFrame(cookRaf); H.cooking = false; }
 }
@@ -2638,6 +2669,7 @@ function buildHome() {
     mesh(B(.04, 1.2, .03), Hm.white, rx + 2.6, 1.85, -2.5, G);
     mesh(B(1.3, .45, .7), Hm.seat, rx + 2.6, .22, -2.2, G);
     for (const s of [-1, 1]) { const c = mesh(B(.42, .34, .14), Hm.cushion, rx + 2.6 + s * .3, .58, -2.42, G); c.rotation.x = -.25; }
+    hit('winseat', rx + 2.6, .3, -2.15, 1.3, .6, .75);
     const chair = (x, z, ry, m) => {
       const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; G.add(c);
       mesh(B(.9, .3, .85), m, 0, .15, 0, c); mesh(B(.8, .14, .76), m, 0, .37, .02, c); mesh(B(.9, .75, .18), m, 0, .7, -.34, c);
@@ -2689,6 +2721,7 @@ function buildHome() {
       for (const lx of [-.2, .2]) for (const lz of [-.2, .2]) mesh(B(.04, .48, .04), Hm.wood, lx, .24, lz, ch);
       mesh(B(.5, .55, .05), Hm.wood2, 0, .8, -.23, ch); mesh(B(.4, .05, .4), s > 0 ? Hm.cup2 : Hm.cushion, 0, .52, .02, ch);
     }
+    for (const s of [-1, 1]) hit('chair', tx + s * 1.05, .5, tz, .6, 1, .6);
     for (const s of [-1, 1]) mesh(C(.2, .16, .025, 16), Hm.plate, tx + s * .42, .8, tz + .1, G);
     mesh(new SphG(.26, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), Hm.bowl, tx, 1.05, tz - .2, G);
     [[-.08, .98, -.25, 0], [.1, .98, -.14, 0], [0, 1.0, -.08, 0], [.03, 1.08, -.22, 1], [-.12, 1.05, -.1, 1]].forEach(([x, y, z, k]) => mesh(new SphG(k ? .095 : .08, 8, 6), k ? Hm.pom : Hm.orange, tx + x, y, tz + z, G));
@@ -2730,7 +2763,7 @@ function buildLibraryIn() {
     mesh(C(.09, .11, .04, 10), Hm.gold, X + sx, .835, tz - .25, G); mesh(C(.015, .015, .25, 5), Hm.gold, X + sx, .97, tz - .25, G);
     mesh(C(.05, .15, .12, 12), Hm.bankerShade, X + sx, 1.1, tz - .25, G);
     const bk = mesh(B(.42, .02, .3), Hm.white, X + sx, .825, tz + .12, G); bk.rotation.y = sx * .3;
-    chairAt(G, X + sx, tz + .78, Math.PI, null, sx < 0 ? Hm.cushion : Hm.cup2);
+    chairAt(G, X + sx, tz + .78, Math.PI, null, sx < 0 ? Hm.cushion : Hm.cup2); hit('chair', X + sx, .5, tz + .78, .6, 1, .6);
   }
   hit('desklamp', X, 1.05, tz - .25, 1.6, .45, .45);
   mesh(C(.16, .2, .05, 12), Hm.wood, X - 2.6, .03, .6, G); mesh(C(.025, .025, .8, 6), Hm.wood, X - 2.6, .43, .6, G);
@@ -2864,7 +2897,7 @@ function buildClubIn() {
     mesh(new CylG(.62, .62, .06, 48), Hm.wood2, tx, .73, tz, G);
     const bd = mesh(new THREE.PlaneGeometry(.66, .66), Hm.chess, tx, .765, tz, G); bd.rotation.x = -Math.PI / 2;
     [[-.25, -.25, 0], [.08, -.25, 0], [.25, .17, 1], [-.08, .25, 1], [.17, -.08, 0]].forEach(([dx, dz, b]) => { const m = b ? Hm.pieceB : Hm.pieceW; mesh(new CylG(.035, .05, .1, 16), m, tx + dx, .815, tz + dz, G); mesh(new SphG(.035), m, tx + dx, .885, tz + dz, G); });
-    for (const [dx, m] of [[-.95, Hm.beanP], [.95, Hm.beanB]]) { const b = mesh(new SphG(.4), m, tx + dx, .26, tz, G); b.scale.set(1, .62, 1); const bk = mesh(new SphG(.32), m, tx + dx * 1.22, .5, tz, G); bk.scale.set(.6, .8, 1); }
+    for (const [dx, m] of [[-.95, Hm.beanP], [.95, Hm.beanB]]) { const b = mesh(new SphG(.4), m, tx + dx, .26, tz, G); b.scale.set(1, .62, 1); const bk = mesh(new SphG(.32), m, tx + dx * 1.22, .5, tz, G); bk.scale.set(.6, .8, 1); hit('bean', tx + dx * 1.05, .35, tz, .75, .7, .8); }
     hit('g:ch', tx, .7, tz, 1.4, .8, 1.4);
   }
   // o'yinlar javoni va divan
@@ -2909,7 +2942,44 @@ const BLD = {
     rooms: [[90, 'O‘yinlar klubi', 'Avtomatlar, o‘yin stoli yoki javonni bosing: ikki kishilik o‘yinlar ochiladi.']],
     rects: [[88.3, 91.7, -2.6, -1.55], [87.15, 88.35, -.5, 1.4], [89.8, 91.1, -.1, 1.2], [89.08, 89.92, .15, .95], [90.98, 91.82, .15, .95], [92.75, 93.35, -1.85, -.35], [92.37, 93.13, .6, 2.1]] },
 };
-const IN = { bld: null, av: null, x: 0, z: 0, yaw: 0, phase: 0, walkK: 0, room: -1 };
+const IN = { bld: null, av: null, x: 0, z: 0, yaw: 0, phase: 0, walkK: 0, room: -1, sit: null, fw: false };
+// Ichkaridagi o'rindiqlar: [x, z, o'rindiq balandligi, qarash burchagi, mebel]
+const BSEAT = {
+  uy: [[-1.3, .62, .44, .5, 'kreslo'], [.9, .62, .44, -.5, 'kreslo'], [2.32, -1.98, .45, 0, 'deraza'], [2.88, -1.98, .45, 0, 'deraza'],
+    [6.27, .9, .53, Math.PI / 2, 'stul'], [8.33, .9, .53, -Math.PI / 2, 'stul'], [-8.45, -.55, .66, 0, 'karavot'], [-7.55, -.55, .66, 0, 'karavot']],
+  kutubxona: [[29.45, 1.66, .53, Math.PI, 'stul'], [30.55, 1.66, .53, Math.PI, 'stul']],
+  masjid: [],
+  kino: [[69.4, .92, .52, Math.PI, 'kino'], [70.6, .92, .52, Math.PI, 'kino']],
+  oyin: [[89.55, .55, .43, Math.PI / 2, 'puf'], [91.35, .55, .43, -Math.PI / 2, 'puf'], [92.7, 1.02, .58, -Math.PI / 2, 'divan'], [92.7, 1.68, .58, -Math.PI / 2, 'divan']],
+};
+const SEAT_LBL = { kreslo: 'Kresloga o‘tirish', deraza: 'Deraza oldiga o‘tirish', stul: 'Stulga o‘tirish', karavot: 'Karavotga o‘tirish', kino: 'O‘rindiqqa o‘tirish', puf: 'Pufikka o‘tirish', divan: 'Divanga o‘tirish' };
+const SEAT_TOAST = { kreslo: 'Yumshoq kresloga o‘tirdingiz. Choy ichamizmi?', deraza: 'Deraza oldida o‘tiribsiz. Tashqariga qarang.', stul: 'Stulga o‘tirdingiz.',
+  karavot: 'Karavot chetiga o‘tirdingiz.', kino: 'Joyingizga o‘tirdingiz. Ekranni bossangiz, kino boshlanadi.', puf: 'Yumshoq pufikka cho‘kdingiz.', divan: 'Divanga o‘tirdingiz.' };
+const SIT_ACT = { armchair: 'kreslo', seat: 'kino', sofa: 'divan', bed: 'karavot', chair: 'stul', bean: 'puf', winseat: 'deraza' };
+function seatTaken(i) { const R0 = NET.rem; return !!(NET.on && R0 && R0.b === IN.bld && Array.isArray(R0.i) && R0.i[4] === i); }
+function nearSeat(maxD, name) {
+  const S = BSEAT[IN.bld] || []; let best = -1, bd = maxD;
+  S.forEach((st, i) => { if (seatTaken(i) || (name && st[4] !== name)) return; const d = Math.hypot(st[0] - IN.x, st[1] - IN.z); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+function sitIn(i) {
+  const st = (BSEAT[IN.bld] || [])[i]; if (!st || !IN.av) return;
+  if (seatTaken(i)) { toast('Bu joy band: unda sherigingiz o‘tiribdi.'); return; }
+  loveStop();
+  IN.pre = [IN.x, IN.z]; IN.sit = i; IN.x = st[0]; IN.z = st[1]; IN.yaw = st[3];
+  toast(SEAT_TOAST[st[4]] + ' Turish uchun joystikni suring.');
+}
+function standIn() {
+  if (IN.sit == null) return;
+  const st = BSEAT[IN.bld][IN.sit]; IN.sit = null;
+  for (const d of [.75, .95, 1.2, .55]) { const x = st[0] + Math.sin(st[3]) * d, z = st[1] + Math.cos(st[3]) * d; if (!inBlocked(x, z)) { IN.x = x; IN.z = z; return; } }
+  if (IN.pre) { IN.x = IN.pre[0]; IN.z = IN.pre[1]; }
+}
+// O'tirgan avatar: son o'rindiq ustida, oyoqlar oldinga
+function poseSeat(A, st) {
+  A.group.position.set(st[0] - Math.sin(st[3]) * .06, st[2] - A.hip, st[1] - Math.cos(st[3]) * .06); A.group.rotation.set(0, st[3], 0);
+  A.legs.forEach((l) => { l.rotation.x = -1.45; }); A.arms.forEach((r) => { r.rotation.x = -.3; });
+}
 const homeEl = $('#home'), hHint = $('#hHint'), hTabs = homeEl.querySelector('.htabs');
 function inBlocked(x, z) {
   const b = BLD[IN.bld]; if (x < b.min || x > b.max || z < -2.25 || z > 2.35) return true;
@@ -2941,7 +3011,7 @@ function enterBuilding(id) {
     closeCard(); if (me.riding) rideStop(true, true); if (me.sitting) standUp();
     state = 'home'; IN.bld = id; hud.classList.remove('on'); controls.enabled = false; controls.autoRotate = false; fly = null; tip.classList.remove('on');
     disposeIn(); if (me.cfg) { IN.av = buildAvatar(me.cfg); homeScene.add(IN.av.group); }
-    const b = BLD[id]; IN.x = b.spawn[0]; IN.z = b.spawn[1]; IN.yaw = 0; IN.room = -1;
+    loveStop(); const b = BLD[id]; IN.x = b.spawn[0]; IN.z = b.spawn[1]; IN.yaw = 0; IN.room = -1; IN.sit = null;
     renderTabs(); homeView(); H.camX = camClamp(IN.x); syncRoom();
     Hm.window.map = Hm.window.emissiveMap = nightT ? winNightTex : winDayTex;
     if (id === 'kino') filmIdle();
@@ -2954,7 +3024,7 @@ function exitBuilding() {
   blink(() => {
     stopFilm(); homeEl.classList.remove('on'); homeEl.setAttribute('aria-hidden', 'true');
     state = 'play'; hud.classList.add('on'); controls.enabled = camMode === 'orbit'; idleT = 0;
-    disposeIn(); IN.bld = null;
+    loveStop(); IN.sit = null; disposeIn(); IN.bld = null;
     if (id && PL[id]) { me.pos.copy(standAt(id, BLD[id].stand)); me.fwd.copy(PL[id].face); FC.fwd.copy(PL[id].face).negate(); }
   });
 }
@@ -2974,15 +3044,15 @@ function homePick(cx, cy) {
   const h = ray.intersectObjects(H.hits, false)[0]; return h ? h.object.userData.act : null;
 }
 const ACT_TOAST = {
-  porthole: 'Tom ostidagi dumaloq oyna. Bu yerdan har kecha yulduzlar ko‘rinadi.', bed: 'Ikki yostiq, bitta iliq ko‘rpa. Yaxshi tushlar ko‘ring.',
-  cassette: 'Kassetali magnitafon. Qo‘shiq qo‘shish sayt internetga chiqqanda ishlaydi.', armchair: 'Ikki kreslo: biri sizniki, biri sherigingizniki.',
+  porthole: 'Tom ostidagi dumaloq oyna. Bu yerdan har kecha yulduzlar ko‘rinadi.',
+  cassette: 'Kassetali magnitafon. Qo‘shiq qo‘shish sayt internetga chiqqanda ishlaydi.',
   fruit: 'Bog‘dan uzilgan mandarin va anorlar.', globe: 'Globus. Bemunora unda yo‘q, chunki u ko‘rinmas.',
   mihrab: 'Mehrob qibla tomonni ko‘rsatib turadi.', rug: 'Ikki joynamoz: biri oldinda, biri ortda. Ikkimiz uchun.',
   rehal: 'Rehalda Qur’oni karim ehtiyotlab qo‘yilgan.', shoes: 'Ikki juft poyabzal: ichkariga kirishdan oldin yechib qo‘yildi.',
-  seat: 'Ikki o‘rindiq: biri sizga, biri sherigingizga.', popcorn: 'Popkorn tayyor! Ikki stakan.', poster: 'Bugungi kino afishasi.',
-  sofa: 'Yumshoq divan: o‘yindan keyin dam olish uchun.',
+  popcorn: 'Popkorn tayyor! Ikki stakan.', poster: 'Bugungi kino afishasi.',
 };
 function homeAct(a) {
+  if (SIT_ACT[a]) { const i = nearSeat(1e9, SIT_ACT[a]); if (i >= 0) sitIn(i); else toast('Bu joy band: unda sherigingiz o‘tiribdi.'); return; }
   if (ACT_TOAST[a]) { toast(ACT_TOAST[a]); return; }
   if (a === 'games') { openGames(); return; }
   if (a.startsWith('g:')) { openGames(a.slice(2)); return; }
@@ -3005,6 +3075,7 @@ function homeAct(a) {
 function inStep(dt, mv) {
   const A = IN.av; if (!A || !IN.bld) return;
   blinkAv(A, dt);
+  if (IN.sit != null) { if (mv) standIn(); else { poseSeat(A, BSEAT[IN.bld][IN.sit]); syncRoom(); return; } }
   let walking = false, mag = 0;
   if (mv) {
     mag = mv[2]; const sp = 2.3 * dt, dx = mv[0] * sp, dz = -mv[1] * sp;
@@ -3012,16 +3083,18 @@ function inStep(dt, mv) {
     if (!inBlocked(IN.x, IN.z + dz)) IN.z += dz;
     let d = Math.atan2(dx, dz) - IN.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); IN.yaw += d * Math.min(1, dt * 12);
     walking = true;
-  }
+  } else if (IN.fw) { walking = true; mag = 1; } // qo'l ushlab sherigim yonida yuryapman
   if (walking) IN.phase += dt * 9 * Math.max(.6, mag);
   IN.walkK += ((walking ? Math.max(.5, mag) : 0) - IN.walkK) * Math.min(1, dt * 8);
   const sw = Math.sin(IN.phase) * .55 * IN.walkK;
   A.legs.forEach((l, i) => { l.rotation.x = i ? -sw : sw; }); A.arms.forEach((r, i) => { r.rotation.x = i ? sw : -sw; });
-  A.group.position.set(IN.x, Math.abs(Math.sin(IN.phase)) * .05 * IN.walkK, IN.z); A.group.rotation.y = IN.yaw;
+  A.group.position.set(IN.x, Math.abs(Math.sin(IN.phase)) * .05 * IN.walkK, IN.z); A.group.rotation.set(0, IN.yaw, 0);
   syncRoom();
 }
 function updHome(dt, mv) {
+  if (LOVE.cur) mv = loveInMe(dt, mv);
   inStep(dt, mv); updMateIn(dt);
+  if (LOVE.cur) { lovePoseAv(IN.av, true); lovePoseAv(IN.mav, false); }
   H.camX += (camClamp(IN.x) - H.camX) * Math.min(1, dt * 4);
   homeCam.position.set(H.camX, 2.4 + H.dist * .1, H.dist + .4); homeCam.lookAt(H.camX, 1.3, -.8);
   Hm.shadeBed.emissiveIntensity = H.lamps ? 1.4 : .05; H.lBed.intensity = H.lamps ? 6 : 0;
@@ -3398,7 +3471,8 @@ async function netStart() {
   const cq = D.query(pref('chat'), D.limitToLast(80));
   NET.offs.push(D.onChildAdded(cq, (sn) => onChat(sn.key, sn.val())));
   NET.offs.push(D.onChildChanged(cq, (sn) => onChatChg(sn.key, sn.val())));
-  if (D.onChildRemoved) NET.offs.push(D.onChildRemoved(cq, (sn) => { NET.chat = NET.chat.filter((m) => m.id !== sn.key); chatChanged(); }));
+  NET.chatMore = true;
+  NET.offs.push(D.onValue(pref('love'), (sn) => onLove(sn.val())));
   // o'qilganlik: har kim sherigining qaysi xabarigacha o'qiganini yozib qo'yadi
   NET.offs.push(D.onValue(pref('chatRead/' + NET.uid), (sn) => { const v = +sn.val() || 0; if (v > NET.readMe) NET.readMe = v; countUnread(); }));
   D.onDisconnect(pref('typing/' + NET.uid)).remove();
@@ -3437,12 +3511,12 @@ function netStop() {
   gDetach(); hideInvite(); GM.meta = null; GM.inv = '';
   NET.offs.forEach((f) => { try { f(); } catch (e) { /* bo'sh */ } }); NET.offs = [];
   try { NET.D.remove(pref('online/' + NET.uid)); } catch (e) { /* bo'sh */ }
-  stopTyping(); if (openSheet === chatEl) hideSheet(chatEl); hideImg();
+  stopTyping(); if (openSheet === chatEl) hideSheet(chatEl); hideImg(); loveFinish(); LOVE.ask = null; hideAsk();
   Object.assign(NET, { on: false, uid: null, mateUid: null, cfgMate: null, rem: null, mateOn: false, chat: [], unread: 0, letters: new Map(), arts: null, books: null, lastStr: '',
     readMe: 0, readMate: 0, mateTyping: false, pend: new Set(), imgs: new Map(), imgLoad: new Map() });
   syncGameChat();
   disposeAvatar(mate.av); mate.av = null; mate.cfg = null; mate.riding = null; mate.sitting = null;
-  $('#bChat').hidden = true; refreshArt();
+  $('#bChat').hidden = true; $('#hChat').hidden = true; refreshArt();
 }
 /* O'yinlar klubi: ikki telefondan birga o'ynash
    planet/gameMeta — kim kimni qaysi o'yinga chaqirdi (invite → play → end), umumiy tasodif urug'i (seed)
@@ -3545,7 +3619,7 @@ function netSend() {
   const r = me.riding, sit = me.sitting, inB = state === 'home' ? IN.bld : null, q = (v) => Math.round(v * 1e4) / 1e4;
   const o = { p: [q(me.pos.x), q(me.pos.y), q(me.pos.z)], f: [q(me.fwd.x), q(me.fwd.y), q(me.fwd.z)], w: me.walkK > .25 ? 1 : 0,
     r: r ? r.kind : null, c: r && r.kind === 'charx' ? dyn.ferris.userData.cabins.indexOf(r.seat.parent) : -1, s: sit ? sit.id : null,
-    b: inB, i: inB ? [q(IN.x), q(IN.z), q(IN.yaw), IN.walkK > .25 ? 1 : 0] : null };
+    b: inB, i: inB ? [q(IN.x), q(IN.z), q(IN.yaw), IN.walkK > .25 ? 1 : 0, IN.sit == null ? -1 : IN.sit] : null };
   const str = JSON.stringify(o); if (str === NET.lastStr && now - NET.last < 8000) return;
   NET.last = now; NET.lastStr = str; NET.D.set(pref('pos/' + NET.uid), o).catch(() => {});
 }
@@ -3578,10 +3652,251 @@ function updMateIn(dt) {
   if (!IN.mav) { IN.mav = buildAvatar(mate.cfg); homeScene.add(IN.mav.group); IN.m = { x: R0.i[0], z: R0.i[1], yaw: R0.i[2], phase: 0, walkK: 0 }; }
   const A = IN.mav, m = IN.m, k = 1 - Math.exp(-dt * 8);
   m.x += (R0.i[0] - m.x) * k; m.z += (R0.i[1] - m.z) * k; let d = R0.i[2] - m.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); m.yaw += d * k;
+  const ms = (BSEAT[IN.bld] || [])[R0.i[4]];
+  if (ms) { poseSeat(A, ms); m.x = ms[0]; m.z = ms[1]; blinkAv(A, dt); return; }
+  loveInMate(m, dt);
   const walking = R0.i[3] === 1; if (walking) m.phase += dt * 9; m.walkK += ((walking ? 1 : 0) - m.walkK) * Math.min(1, dt * 8);
   const sw = Math.sin(m.phase) * .55 * m.walkK; A.legs.forEach((l, i) => { l.rotation.x = i ? -sw : sw; }); A.arms.forEach((r, i) => { r.rotation.x = i ? sw : -sw; });
-  A.group.position.set(m.x, Math.abs(Math.sin(m.phase)) * .05 * m.walkK, m.z); A.group.rotation.y = m.yaw; blinkAv(A, dt);
+  A.group.position.set(m.x, Math.abs(Math.sin(m.phase)) * .05 * m.walkK, m.z); A.group.rotation.set(0, m.yaw, 0); blinkAv(A, dt);
 }
+/* ---------------------------- Mehr: qo'l ushlashish, quchoqlashish, o'pish ----------------------------
+   Faqat ikkalasi rozi bo'lsa: biri so'raydi, ikkinchisi «Roziman» deydi (planet/love).
+   Qo'l ushlashganda kim yursa, ikkinchisi uning yonida yuradi. Har kim istagan payt qo'yib yuboradi. */
+const LOVE = { v: null, ask: null, cur: null, kind: '', t: 0, dur: 0, left: true, first: '', lead: 0, follow: false, far: 0, hb: 0, mid: null, dir: null, mx: 0, mz: 0, dy: 0 };
+const LOVE_ASK = { hand: 'siz bilan qo‘l ushlashmoqchi', hug: 'sizni quchoqlamoqchi', kiss: 'sizni o‘pmoqchi' };
+const HAND_A = .07, HUG_A = .05, KISS_A = .068; // sayyorada (radian, R=10: 0.7, 0.5, 0.68 birlik)
+const HAND_D = .78, HUG_D = .55, KISS_D = .74;  // bino ichida
+const loveEl = $('#loveS'), askEl = $('#ask'), bLove = $('#bLove');
+const lv1 = new THREE.Vector3(), lv2 = new THREE.Vector3(), lv3 = new THREE.Vector3();
+const slide = (out, p, dir, a) => out.copy(p).multiplyScalar(Math.cos(a)).addScaledVector(dir, Math.sin(a)).normalize();
+const tangentOf = (out, p, v) => { out.copy(v).addScaledVector(p, -v.dot(p)); return out.lengthSq() > 1e-10 ? out.normalize() : out.copy(basis(p).south); };
+const mateSitsIn = () => !!(NET.rem && Array.isArray(NET.rem.i) && NET.rem.i[4] >= 0);
+function loveNear() {
+  if (!NET.on || !NET.mateUid || !mate.cfg || !NET.rem) return false;
+  if (state === 'home') return !!(IN.mav && IN.m && NET.rem.b === IN.bld && Math.hypot(IN.m.x - IN.x, IN.m.z - IN.z) < 2.1);
+  return state === 'play' && !!mate.av && !mate.inB && me.pos.angleTo(mate.pos) < 12 * D2R;
+}
+const loveFree = () => !me.riding && !me.sitting && IN.sit == null && !mate.riding && !mate.sitting && !mateSitsIn();
+const canLove = () => NET.mateOn && loveNear() && loveFree();
+function loveAsk(kind) {
+  hideSheet(loveEl);
+  if (!canLove()) { toast('Sherigingiz yonida turing: u ham saytda bo‘lishi kerak.'); return; }
+  const id = Math.random().toString(36).slice(2, 10);
+  LOVE.ask = { id, kind, t: performance.now() };
+  NET.D.set(pref('love'), { id, from: NET.uid, kind, st: 'ask', t: NET.D.serverTimestamp() }).catch(() => { LOVE.ask = null; toast('So‘rov ketmadi: internetni tekshiring.'); });
+  toast(mateName() + ' rozi bo‘lsa, boshlanadi.');
+}
+function loveCancelAsk() { const a = LOVE.ask; LOVE.ask = null; if (a && LOVE.v && LOVE.v.id === a.id && LOVE.v.st === 'ask') NET.D.remove(pref('love')).catch(() => {}); }
+function onLove(v) {
+  LOVE.v = v;
+  if (!v || !v.id) { hideAsk(); LOVE.ask = null; if (LOVE.cur) loveFinish(); return; }
+  if (v.st === 'ask') {
+    const fresh = typeof v.t !== 'number' || Date.now() - v.t < 60000;
+    if (v.from !== NET.uid && fresh && (state === 'play' || state === 'home')) showAsk(v); else if (v.from === NET.uid) hideAsk();
+    return;
+  }
+  if (askEl.dataset.id === v.id) hideAsk();
+  if (v.st === 'yes') {
+    if (LOVE.ask && LOVE.ask.id === v.id) LOVE.ask = null;
+    const fresh = typeof v.t !== 'number' || Date.now() - v.t < 90000;
+    if (LOVE.cur !== v.id && LOVE.done !== v.id && fresh) loveBegin(v);
+    return;
+  }
+  if (v.st === 'no') { if (LOVE.ask && LOVE.ask.id === v.id) { LOVE.ask = null; toast(mateName() + ' hozircha istamayapti. Keyinroq so‘rab ko‘ring.'); } return; }
+  if (v.st === 'end' && LOVE.cur === v.id) { const hand = LOVE.kind === 'hand'; loveFinish(); if (hand && v.by !== NET.uid) toast(mateName() + ' qo‘lingizni qo‘yib yubordi.'); }
+}
+function showAsk(v) {
+  askEl.dataset.id = v.id; $('#askT').textContent = mateName() + ' ' + (LOVE_ASK[v.kind] || LOVE_ASK.hug) + '. Rozimisiz?';
+  if (askEl.classList.contains('on')) return;
+  askEl.classList.add('on'); askEl.setAttribute('aria-hidden', 'false'); ping();
+  try { navigator.vibrate && navigator.vibrate([40, 30, 40]); } catch (e) { /* bo'sh */ }
+  notify(mateName(), LOVE_ASK[v.kind] || '', 'love');
+}
+function hideAsk() { askEl.classList.remove('on'); askEl.setAttribute('aria-hidden', 'true'); askEl.dataset.id = ''; }
+$('#askYes').addEventListener('click', () => {
+  const v = LOVE.v; hideAsk(); if (!v || !NET.on || v.st !== 'ask') return;
+  if (!loveNear()) { toast('Avval sherigingiz yoniga boring.'); NET.D.update(pref('love'), { st: 'no' }).catch(() => {}); return; }
+  if (me.sitting) standUp(); if (IN.sit != null) standIn(); if (me.riding) rideStop(true, true);
+  NET.D.update(pref('love'), { st: 'yes' }).catch(() => toast('Ulanib bo‘lmadi: internetni tekshiring.'));
+});
+$('#askNo').addEventListener('click', () => { const v = LOVE.v; hideAsk(); if (v && NET.on && v.st === 'ask') NET.D.update(pref('love'), { st: 'no' }).catch(() => {}); });
+bLove.addEventListener('click', () => {
+  if (LOVE.cur) { loveStop(); return; }
+  if (LOVE.ask) { loveCancelAsk(); toast('So‘rov bekor qilindi.'); return; }
+  showSheet(loveEl);
+});
+loveEl.addEventListener('click', (e) => { const b = e.target.closest('[data-love]'); if (b) loveAsk(b.dataset.love); });
+function loveBegin(v) {
+  if (!loveNear()) { if (v.from === NET.uid) toast('Bir-biringizdan uzoqlashib ketdingiz. Yaqinroq keling.'); NET.D.update(pref('love'), { st: 'end', by: NET.uid }).catch(() => {}); return; }
+  if (me.sitting) standUp(); if (IN.sit != null) standIn();
+  Object.assign(LOVE, { cur: v.id, kind: v.kind, t: 0, far: 0, hb: 0, lead: 0, follow: false, first: v.from, left: v.from === NET.uid,
+    dur: v.kind === 'hug' ? 4.8 : v.kind === 'kiss' ? 3.4 : 0 });
+  if (v.kind !== 'hand') {
+    loveAnchor();
+    // sayyorada kamera yaqinroq keladi, keyin joyiga qaytadi
+    if (state === 'play') { if (camMode !== 'follow') setFollow(); LOVE.prevDist = FC.dist; FC.dist = Math.min(FC.dist, 4.4); }
+  }
+  for (let i = 0; i < 3; i++) spawnHeart();
+  if (v.kind === 'hand') toast('Qo‘l ushlashdingiz. Kim yursa, ikkinchisi yonida yuradi.');
+  try { navigator.vibrate && navigator.vibrate(30); } catch (e) { /* bo'sh */ }
+}
+function loveFinish() {
+  if (!LOVE.cur) return;
+  LOVE.done = LOVE.cur; LOVE.cur = null; LOVE.lead = 0; LOVE.follow = false; IN.fw = false;
+  if (LOVE.prevDist) { FC.dist = LOVE.prevDist; LOVE.prevDist = 0; }
+  for (const av of [me.av, mate.av, IN.av, IN.mav]) armsZ(av);
+}
+function loveStop() {
+  if (!LOVE.cur) return;
+  const id = LOVE.cur; loveFinish();
+  if (NET.on && LOVE.v && LOVE.v.id === id) NET.D.update(pref('love'), { st: 'end', by: NET.uid }).catch(() => {});
+}
+// qo'llarni o'z holatiga qaytarish (yonga ozgina ochiq)
+function armsZ(av) { if (!av) return; const W = av.hip < .4; av.arms.forEach((a, i) => { a.rotation.z = (i ? 1 : -1) * (W ? .3 : .16); }); }
+// Ikkala telefon bir xil hisoblashi uchun hammasi so'ragan odamdan qaraladi: u -g da, ikkinchisi +g da
+function loveAnchor() {
+  const iAsked = LOVE.first === NET.uid; LOVE.sgn = iAsked ? 1 : -1;
+  if (state === 'home') {
+    if (!IN.m) return;
+    const P = iAsked ? { x: IN.x, z: IN.z, yaw: IN.yaw } : IN.m, Q = iAsked ? IN.m : { x: IN.x, z: IN.z };
+    LOVE.mx = (P.x + Q.x) / 2; LOVE.mz = (P.z + Q.z) / 2;
+    let dx = Q.x - P.x, dz = Q.z - P.z; if (Math.hypot(dx, dz) < .05) { dx = Math.sin(P.yaw); dz = Math.cos(P.yaw); }
+    LOVE.dy = Math.atan2(dx, dz); return;
+  }
+  const P = iAsked ? me : mate, Q = iAsked ? mate : me;
+  LOVE.mid = P.pos.clone().add(Q.pos).normalize();
+  LOVE.dir = tangentOf(new THREE.Vector3(), LOVE.mid, lv1.copy(Q.pos).sub(P.pos));
+  if (P.pos.distanceTo(Q.pos) < .005) tangentOf(LOVE.dir, LOVE.mid, P.fwd);
+}
+// Sayyorada: men (joystik yoki sherigim yonida yurish)
+function loveWorldMe(dt, mdir, mmag) {
+  LOVE.follow = false;
+  if (LOVE.kind === 'hand') {
+    if (mdir) { LOVE.lead = 1.2; return [mdir, mmag]; }
+    LOVE.lead = Math.max(0, LOVE.lead - dt); if (LOVE.lead > 0) return [null, 0];
+    const side = LOVE.left ? 1 : -1;
+    lv1.crossVectors(mate.pos, mate.fwd).normalize(); slide(lv2, mate.pos, lv1, side * HAND_A);
+    if (NET.rem && NET.rem.w) slide(lv2, lv2, tangentOf(lv3, lv2, mate.fwd), .02);
+    const d = me.pos.angleTo(lv2);
+    if (d > .004) { me.pos.lerp(lv2, 1 - Math.exp(-dt * 10)).normalize(); LOVE.follow = d > .012; }
+    me.fwd.lerp(mate.fwd, 1 - Math.exp(-dt * 8));
+    return [null, 0];
+  }
+  if (mdir) { loveStop(); return [mdir, mmag]; }
+  const g = (LOVE.kind === 'hug' ? HUG_A : KISS_A) / 2;
+  slide(lv2, LOVE.mid, LOVE.dir, -LOVE.sgn * g); me.pos.lerp(lv2, 1 - Math.exp(-dt * 6)).normalize(); tangentOf(me.fwd, me.pos, LOVE.dir).multiplyScalar(LOVE.sgn);
+  return [null, 0];
+}
+// Sayyorada: sherigimni o'z ekranimda kechikishsiz yonimda ko'rsatish
+function loveWorldMate(dt) {
+  if (LOVE.kind === 'hand') {
+    if (LOVE.lead <= 0) return;
+    lv1.crossVectors(me.pos, me.fwd).normalize(); slide(lv2, me.pos, lv1, (LOVE.left ? -1 : 1) * HAND_A);
+    mate.pos.lerp(lv2, 1 - Math.exp(-dt * 10)).normalize(); mate.fwd.lerp(me.fwd, 1 - Math.exp(-dt * 8));
+    return;
+  }
+  const g = (LOVE.kind === 'hug' ? HUG_A : KISS_A) / 2;
+  slide(lv2, LOVE.mid, LOVE.dir, LOVE.sgn * g); mate.pos.lerp(lv2, 1 - Math.exp(-dt * 6)).normalize(); tangentOf(mate.fwd, mate.pos, LOVE.dir).multiplyScalar(-LOVE.sgn);
+}
+// Bino ichida: men
+function loveInMe(dt, mv) {
+  IN.fw = false; if (!IN.m) return mv;
+  const m = IN.m;
+  if (LOVE.kind === 'hand') {
+    if (mv) { LOVE.lead = 1.2; return mv; }
+    LOVE.lead = Math.max(0, LOVE.lead - dt); if (LOVE.lead > 0) return null;
+    const side = LOVE.left ? 1 : -1, R0 = NET.rem;
+    let tx = m.x + Math.cos(m.yaw) * side * HAND_D, tz = m.z - Math.sin(m.yaw) * side * HAND_D;
+    if (R0 && Array.isArray(R0.i) && R0.i[3]) { tx += Math.sin(m.yaw) * .2; tz += Math.cos(m.yaw) * .2; }
+    const d = Math.hypot(tx - IN.x, tz - IN.z), k = 1 - Math.exp(-dt * 10);
+    if (d > .03) { const nx = IN.x + (tx - IN.x) * k, nz = IN.z + (tz - IN.z) * k; if (!inBlocked(nx, IN.z)) IN.x = nx; if (!inBlocked(IN.x, nz)) IN.z = nz; IN.fw = d > .1; }
+    let dy = m.yaw - IN.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); IN.yaw += dy * Math.min(1, dt * 8);
+    return null;
+  }
+  if (mv) { loveStop(); return mv; }
+  const g = (LOVE.kind === 'hug' ? HUG_D : KISS_D) / 2, k = 1 - Math.exp(-dt * 6);
+  IN.x += (LOVE.mx - LOVE.sgn * Math.sin(LOVE.dy) * g - IN.x) * k; IN.z += (LOVE.mz - LOVE.sgn * Math.cos(LOVE.dy) * g - IN.z) * k; IN.yaw = LOVE.sgn > 0 ? LOVE.dy : LOVE.dy + Math.PI;
+  return null;
+}
+// Bino ichida: sherigim
+function loveInMate(m, dt) {
+  if (!LOVE.cur || state !== 'home') return;
+  const k = 1 - Math.exp(-dt * (LOVE.kind === 'hand' ? 10 : 6));
+  if (LOVE.kind === 'hand') {
+    if (LOVE.lead <= 0) return;
+    const side = LOVE.left ? -1 : 1;
+    m.x += (IN.x + Math.cos(IN.yaw) * side * HAND_D - m.x) * k; m.z += (IN.z - Math.sin(IN.yaw) * side * HAND_D - m.z) * k;
+    let dy = IN.yaw - m.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); m.yaw += dy * k;
+    return;
+  }
+  const g = (LOVE.kind === 'hug' ? HUG_D : KISS_D) / 2;
+  m.x += (LOVE.mx + LOVE.sgn * Math.sin(LOVE.dy) * g - m.x) * k; m.z += (LOVE.mz + LOVE.sgn * Math.cos(LOVE.dy) * g - m.z) * k; m.yaw = LOVE.sgn > 0 ? LOVE.dy + Math.PI : LOVE.dy;
+}
+// Pozalar: qo'llar, engashish, yopiq ko'zlar
+function lovePoseAv(av, isMe) {
+  if (!av || !LOVE.cur) return;
+  const W = av.hip < .4, onLeft = isMe ? LOVE.left : !LOVE.left;
+  if (LOVE.kind === 'hand') { // sherigim tomondagi qo'l uning qo'lini ushlaydi
+    const a = onLeft ? av.arms[0] : av.arms[1]; a.rotation.z = (onLeft ? -1 : 1) * .4; a.rotation.x = -.12;
+    return;
+  }
+  const k = Math.max(0, Math.min(1, LOVE.t / .5, (LOVE.dur - LOVE.t) / .5));
+  if (LOVE.kind === 'hug') {
+    const ax = (W ? -1.5 : -1.05) * k, az = .5 * k;
+    av.arms.forEach((a, i) => { a.rotation.x = ax; a.rotation.z = (i ? 1 : -1) * ((W ? .3 : .16) * (1 - k) + az); });
+    av.group.rotateX(.09 * k); av.group.rotateZ(Math.sin(T * 2.2) * .04 * k);
+  } else {
+    av.arms.forEach((a) => { a.rotation.x = -.45 * k; });
+    av.group.rotateX(.06 * k); av.group.rotateZ((isMe ? 1 : -1) * .1 * k);
+  }
+  if (k > .45) for (const e of av.eyes) e.scale.y = .12; // baxtli yumuq ko'zlar
+}
+function loveTick(dt) {
+  if (LOVE.ask && performance.now() - LOVE.ask.t > 45000) { loveCancelAsk(); toast(mateName() + ' javob bermadi. Keyinroq so‘rab ko‘ring.'); }
+  if (LOVE.cur) {
+    LOVE.t += dt; LOVE.hb -= dt;
+    if (LOVE.hb <= 0) { LOVE.hb = LOVE.kind === 'hand' ? 1.5 : .32; spawnHeart(); }
+    if (LOVE.dur && LOVE.t >= LOVE.dur) { const id = LOVE.cur; loveFinish(); if (LOVE.first === NET.uid && LOVE.v && LOVE.v.id === id) NET.D.update(pref('love'), { st: 'end', by: NET.uid }).catch(() => {}); }
+    else if (!NET.on || !loveNear() || !NET.mateOn) { LOVE.far += dt; if (LOVE.far > 1.5) { const hand = LOVE.kind === 'hand'; loveStop(); if (hand) toast('Qo‘llar ajraldi.'); } }
+    else LOVE.far = 0;
+  }
+  updHearts(dt);
+}
+let loveLbl = '';
+function updLoveUI() {
+  let lbl = '';
+  if ((state === 'play' || state === 'home') && !openSheet && !gcOpen() && NET.on) {
+    if (LOVE.cur) lbl = LOVE.kind === 'hand' ? 'Qo‘lni qo‘yib yuborish' : '';
+    else if (LOVE.ask) lbl = 'Javob kutilmoqda · bekor qilish';
+    else if (canLove()) lbl = 'Sherigim bilan';
+  }
+  if (lbl !== loveLbl) { loveLbl = lbl; bLove.hidden = !lbl; $('#bLoveT').textContent = lbl; }
+}
+// Yuraklar: ikkovining ustidan ko'tariladi
+const hTex = canvasTex(64, 64, (x, w) => {
+  x.clearRect(0, 0, w, w); x.fillStyle = '#ff5d8f'; x.beginPath(); x.moveTo(32, 54); x.bezierCurveTo(4, 36, 8, 10, 22, 11); x.bezierCurveTo(28, 11, 31, 15, 32, 19);
+  x.bezierCurveTo(33, 15, 36, 11, 42, 11); x.bezierCurveTo(56, 10, 60, 36, 32, 54); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.ellipse(21, 20, 5, 3.4, -.6, 0, Math.PI * 2); x.fill();
+});
+const HEARTS = { w: [], h: [] };
+const heartSpr = (parent) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: hTex, transparent: true, depthWrite: false, opacity: 0 })); sp.visible = false; parent.add(sp); return { sp, life: 0, base: new THREE.Vector3(), up: new THREE.Vector3() }; };
+for (let i = 0; i < 10; i++) { HEARTS.w.push(heartSpr(planet)); HEARTS.h.push(heartSpr(homeScene)); }
+function spawnHeart() {
+  const inside = state === 'home', h = (inside ? HEARTS.h : HEARTS.w).find((x) => x.life <= 0); if (!h) return;
+  const j = () => (Math.random() - .5) * .35;
+  if (inside) { if (!IN.m) return; h.base.set((IN.x + IN.m.x) / 2 + j(), 1.6, (IN.z + IN.m.z) / 2 + j()); h.up.set(0, 1, 0); }
+  else { lv1.copy(me.pos).add(mate.pos).normalize(); h.up.copy(lv1); h.base.copy(lv1).multiplyScalar(R + 1.45); tangentOf(lv2, lv1, me.fwd); h.base.addScaledVector(lv2, j()); }
+  h.life = 1.7;
+}
+function updHearts(dt) {
+  for (const pool of [HEARTS.w, HEARTS.h]) for (const h of pool) {
+    if (h.life <= 0) { if (h.sp.visible) h.sp.visible = false; continue; }
+    h.life -= dt; const p = 1 - h.life / 1.7;
+    h.sp.visible = true; h.sp.position.copy(h.base).addScaledVector(h.up, p * .9); h.sp.scale.setScalar(.16 + p * .16);
+    h.sp.material.opacity = Math.min(1, p * 5) * (1 - p);
+  }
+}
+
 // Sherigimni topish
 function findMate() {
   if (!NET.on) { toast('Sherigingiz sayt internetga chiqqanda shu yerda paydo bo‘ladi.'); return; }
@@ -3665,7 +3980,9 @@ function dayLabel(t) {
   return d.getDate() + '-' + MONTHS[d.getMonth()] + (d.getFullYear() !== n.getFullYear() ? ' ' + d.getFullYear() : '');
 }
 function syncBadge() {
-  const b = $('#chBadge'); b.textContent = NET.unread > 9 ? '9+' : String(NET.unread); b.hidden = !NET.unread;
+  const n = NET.unread > 9 ? '9+' : String(NET.unread);
+  for (const id of ['#chBadge', '#hBadge']) { const b = $(id); b.textContent = n; b.hidden = !NET.unread; }
+  $('#hChat').hidden = !NET.on;
   try { if (navigator.setAppBadge) { if (NET.unread) navigator.setAppBadge(NET.unread); else navigator.clearAppBadge(); } } catch (e) { /* bo'sh */ }
 }
 function seenSet(k, v) { NET.seen[k] = Math.max(NET.seen[k] || 0, v || 0); lsSet(seenKey(), NET.seen); }
@@ -3678,12 +3995,40 @@ const msgStatus = (m) => (NET.pend.has(m.id) ? 'pend' : m.t <= NET.readMate ? 'r
 const chatVisible = () => NET.on && openSheet === chatEl && document.visibilityState === 'visible';
 function onChat(id, m) {
   const msg = chatMsg(id, m); if (!msg || NET.chat.some((x) => x.id === id)) return;
-  NET.chat.push(msg); NET.chat.sort((a, b) => (a.id < b.id ? -1 : 1)); if (NET.chat.length > 80) NET.chat.shift();
+  NET.chat.push(msg); NET.chat.sort((a, b) => (a.id < b.id ? -1 : 1)); if (NET.chat.length > 3000) NET.chat.shift();
   if (msg.from !== NET.uid && msg.t > NET.readMe && !chatVisible() && Date.now() - msg.t < 120000) {
     NET.bubble = msg.img ? (msg.text || 'Rasm yubordi') : msg.text; NET.bubbleT = performance.now() + 7000; ping();
     notify(mateName(), msg.img ? (msg.text ? 'Rasm: ' + msg.text : 'Rasm yubordi') : msg.text, 'chat');
+    showPeek(msg);
   }
   chatChanged();
+}
+// Yangi xabar: uy ichida yoki sherigingiz ko'rinmayotganda tepada qisqa chiqadi, bossangiz chat ochiladi
+const peekEl = $('#peek'); let peekTm = 0;
+function showPeek(msg) {
+  if (gcOpen() || chatVisible() || (state !== 'play' && state !== 'home')) return;
+  if (state === 'play' && tagMate.classList.contains('on')) return; // sherigingiz ustida pufakcha chiqadi
+  $('#peekN').textContent = mateName() + ':'; $('#peekT').textContent = msg.img ? (msg.text ? 'Rasm · ' + msg.text : 'Rasm') : msg.text;
+  peekEl.hidden = false; requestAnimationFrame(() => peekEl.classList.add('on'));
+  clearTimeout(peekTm); peekTm = setTimeout(hidePeek, 6000);
+}
+function hidePeek() { peekEl.classList.remove('on'); setTimeout(() => { if (!peekEl.classList.contains('on')) peekEl.hidden = true; }, 300); }
+peekEl.addEventListener('click', () => { hidePeek(); openChat(); });
+$('#hChat').addEventListener('click', () => { if (state === 'home') openChat(); });
+// Oldingi xabarlar: yuqoriga surilganda 40 tadan yuklanadi (hech biri o'chmaydi)
+let chatMoreBusy = false;
+async function loadOlder() {
+  if (chatMoreBusy || !NET.on || !NET.chat.length || !NET.chatMore) return;
+  chatMoreBusy = true;
+  try {
+    const D = NET.D, sn = await D.get(D.query(pref('chat'), D.orderByKey(), D.endBefore(NET.chat[0].id), D.limitToLast(40)));
+    const v = sn.val() || {}, ks = Object.keys(v).sort();
+    if (ks.length < 40) NET.chatMore = false;
+    const add = ks.map((k) => chatMsg(k, v[k])).filter((m) => m && !NET.chat.some((x) => x.id === m.id));
+    if (add.length && openSheet === chatEl) { const h0 = chList.scrollHeight; NET.chat = add.concat(NET.chat); renderChat(); chList.scrollTop += chList.scrollHeight - h0; }
+    else if (add.length) NET.chat = add.concat(NET.chat);
+  } catch (e) { /* internet yo'q: keyinroq yana urinadi */ }
+  chatMoreBusy = false;
 }
 function onChatChg(id, m) { const i = NET.chat.findIndex((x) => x.id === id), msg = chatMsg(id, m); if (i >= 0 && msg) { NET.chat[i] = msg; chatChanged(); } }
 let chatRaf = 0;
@@ -3711,6 +4056,7 @@ function renderChat() {
   const near = chList.scrollHeight - chList.scrollTop - chList.clientHeight < 90, top = chList.scrollTop;
   chList.textContent = '';
   if (!NET.chat.length) chList.append(el('p', 'hint', 'Hali xabar yo‘q. Birinchi bo‘lib yozing!'));
+  if (NET.chatMore && NET.chat.length >= 40) { const mb = el('button', 'chday chmore', 'Oldingi xabarlar'); mb.type = 'button'; mb.addEventListener('click', loadOlder); chList.append(mb); }
   let day = '';
   for (const m of NET.chat) {
     const dl = dayLabel(m.t); if (dl !== day) { day = dl; chList.append(el('div', 'chday', dl)); }
@@ -3742,6 +4088,7 @@ function loadImg(k) {
     const d = sn.val(); if (typeof d === 'string' && d.startsWith('data:image/')) { NET.imgs.set(k, d); chatChanged(); }
   }).catch(() => { NET.imgLoad.delete(k); }));
 }
+chList.addEventListener('scroll', () => { if (chList.scrollTop < 30) loadOlder(); }, { passive: true });
 const imgView = $('#imgView');
 function viewImg(d) { $('#imgViewI').src = d; imgView.classList.add('on'); imgView.setAttribute('aria-hidden', 'false'); $('#imgViewX').focus({ preventScroll: true }); }
 function hideImg() { imgView.classList.remove('on'); imgView.setAttribute('aria-hidden', 'true'); }
@@ -3759,7 +4106,7 @@ function sendMsg(val, extra) {
   const body = Object.assign({ from: NET.uid, t: NET.D.serverTimestamp() }, val);
   if (body.img === '') body.img = r.key; // rasm xabar bilan bir xil kalitda saqlanadi
   const w = extra ? NET.D.update(NET.D.ref(NET.db, 'planet'), Object.assign({ ['chat/' + r.key]: body }, extra(r.key))) : NET.D.set(r, body);
-  w.then(done, () => { done(); toast('Xabar ketmadi: internetni tekshiring.'); });
+  w.then(done, () => { NET.chat = NET.chat.filter((m) => m.id !== r.key); done(); toast('Xabar ketmadi: internetni tekshiring.'); });
 }
 $('#chForm').addEventListener('submit', (e) => {
   e.preventDefault(); const text = chIn.value.trim().slice(0, 500); if (!text || !NET.on) return;
@@ -3887,6 +4234,7 @@ const resetPose = (av) => { if (!av) return; av.legs.forEach((l) => { l.rotation
 let lockToast = false;
 function rideStart(kind) {
   const Rd = RIDES[kind]; if (!me.av || !Rd) return;
+  loveStop();
   if (me.riding) { if (me.riding.kind === kind) return; rideStop(true, true); }
   if (me.sitting) standUp();
   const seats = Rd.seats();
@@ -3919,6 +4267,7 @@ function rideStop(force, instant) {
 const SIT = { skameyka: [[-.3, .455, .02], [.22, .455, .02]], yulduz: [[-.45, .06, -.12], [.12, .06, -.12]] };
 function sitOn(id) {
   const g = dyn[id]; if (!me.av || !g) return;
+  loveStop();
   if (me.riding) rideStop(true, true);
   g.updateWorldMatrix(true, false); const q = g.getWorldQuaternion(new THREE.Quaternion());
   me.sitting = { id, p: g.localToWorld(new THREE.Vector3(...SIT[id][0])), q };
@@ -4042,7 +4391,7 @@ const typing = (e) => e.target && e.target.closest && e.target.closest('input,te
 addEventListener('keydown', (e) => {
   if (typing(e) || openSheet || gcOpen()) return;
   const k = KEYS[e.code]; if (k && (state === 'play' || state === 'home')) { inp.keys.add(k); e.preventDefault(); }
-  if (e.code === 'KeyE' && state === 'play' && curSpot) { curSpot.fn(); promptLbl = '#'; }
+  if (e.code === 'KeyE' && (state === 'play' || state === 'home') && curSpot) { curSpot.fn(); promptLbl = '#'; }
 });
 addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) inp.keys.delete(k); });
 addEventListener('blur', () => inp.keys.clear());
@@ -4086,7 +4435,11 @@ function updPrompt() {
     if (me.riding) s = { label: rideLabel(me.riding.kind), fn: () => rideStop() };
     else if (me.sitting) s = { label: 'O‘rnidan turish', fn: standUp };
     else { let best = 1e9; for (const sp of SPOTS) { const d = angDeg(me.pos, sp.n); if (d < sp.deg && d < best) { best = d; s = sp; } } }
+  } else if (state === 'home' && !openSheet && !gcOpen() && IN.av && IN.bld) {
+    if (IN.sit != null) s = { label: 'O‘rnidan turish', fn: standIn };
+    else { const i = nearSeat(1.15); if (i >= 0) s = { label: SEAT_LBL[BSEAT[IN.bld][i][4]], fn: () => sitIn(i) }; }
   }
+  updLoveUI();
   curSpot = s;
   const lbl = s ? (typeof s.label === 'function' ? s.label() : s.label) : '';
   if (lbl !== promptLbl) { promptLbl = lbl; promptEl.textContent = lbl + (lbl && !isTouch ? ' · E' : ''); promptEl.hidden = !lbl; }
@@ -4343,8 +4696,13 @@ function frameInner() {
       }
     }
   }
-  stepActor(me, dt, mdir, mmag);
-  const mw = NET.on ? netMate(dt) : null; stepActor(mate, dt, null, 0, mw === 1);
+  if (LOVE.cur && state === 'play') { const lr = loveWorldMe(dt, mdir, mmag); mdir = lr[0]; mmag = lr[1]; }
+  stepActor(me, dt, mdir, mmag, LOVE.follow);
+  const mw = NET.on ? netMate(dt) : null;
+  if (LOVE.cur && state === 'play' && mate.av && !mate.inB) loveWorldMate(dt);
+  stepActor(mate, dt, null, 0, mw === 1);
+  loveTick(dt);
+  if (LOVE.cur && state === 'play') { lovePoseAv(me.av, true); lovePoseAv(mate.av, false); }
   if (NET.on && (state === 'play' || state === 'home')) netSend();
   updTag(tagMe, me); updTag(tagMate, mate); updBubble(); updPrompt();
   padEl.classList.toggle('on', (state === 'play' || state === 'home') && !openSheet && !gcOpen());
