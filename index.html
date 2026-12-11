@@ -225,6 +225,27 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-o
 .lovebtn svg{width:18px;height:18px;color:var(--rose)}
 .lovebtn[hidden]{display:none}
 .lovegrid{display:flex;flex-direction:column;gap:10px}
+.kinob .ytform{display:flex;gap:8px}
+.kinob .ytform .inp{flex:1;min-width:0;min-height:48px}
+.kinob .btn2{width:100%}
+.ytrecent{display:flex;flex-direction:column;gap:6px}
+.ytcur{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 12px;margin-bottom:6px;border-radius:16px;border:1.5px solid var(--rose);background:rgba(255,143,163,.1);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ytcur[hidden]{display:none}
+.ytcur img{width:84px;height:47px;object-fit:cover;border-radius:8px;flex:none;background:#000}
+.ytcur b{display:block;font-size:15px}.ytcur small{display:block;color:var(--soft);font-size:12.5px;margin-top:2px}
+.ytrecent button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.ytrecent img{width:72px;height:40px;object-fit:cover;border-radius:8px;flex:none;background:#000}
+.ytrecent span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yt{position:fixed;inset:0;z-index:28;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 30%,rgba(40,12,30,.94),rgba(6,4,16,.98));opacity:0;pointer-events:none;transition:opacity .35s}
+.yt.on{opacity:1;pointer-events:auto}
+.ytbar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 12px) 14px 10px}
+.ytbar .ytst{flex:1;min-width:0;font-size:13.5px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.ytbar .ytst.on{color:#8fe3a6}
+.ytstage{flex:1;display:grid;place-items:center;padding:0 10px;min-height:0}
+.ytbox{width:min(100%,calc((100vh - 170px) * 16 / 9));aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 6px #2a1022,0 0 60px rgba(255,111,145,.25)}
+.ytbox iframe,.ytbox #ytPlayer{width:100%;height:100%;border:0;display:block}
+.ythint{margin:0;padding:12px 20px calc(env(safe-area-inset-bottom) + 16px);text-align:center;font-size:14px;color:var(--soft);min-height:20px}
+@media (orientation:landscape) and (max-height:500px){.ytbar{padding-top:8px;padding-bottom:6px}.ythint{display:none}.ytbox{width:min(100%,calc((100vh - 70px) * 16 / 9))}}
 .lovegrid button{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;font:inherit;text-align:left;cursor:pointer}
 .lovegrid button:active{transform:scale(.98)}
 .lovegrid i{font-style:normal;font-size:28px;line-height:1}
@@ -312,6 +333,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-o
 textarea.inp{min-height:180px;resize:vertical;line-height:1.5}
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="yt" id="yt" role="dialog" aria-label="YouTube kinosi" aria-hidden="true">
+  <div class="ytbar">
+    <button class="ib" id="ytBack" type="button" aria-label="Kinozalga qaytish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span>Kinozal</span></button>
+    <span class="ytst" id="ytSt" aria-live="polite"></span>
+    <button class="ib" id="ytNew" type="button" aria-label="Boshqa video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="ib" id="ytChat" type="button" aria-label="Yozishma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-11.1 6.6L4 20.5l1.4-4.6A7.5 7.5 0 1 1 20 12.5z"/></svg><b class="badge" id="ytBadge" hidden>0</b></button>
+  </div>
+  <div class="ytstage"><div class="ytbox"><div id="ytPlayer"></div></div></div>
+  <p class="ythint" id="ytHint"></p>
+</div>
+<div class="invite ask" id="ytAsk" role="alertdialog" aria-labelledby="ytAskT" aria-hidden="true"><p id="ytAskT"></p><div><button type="button" class="yes" id="ytAskYes">Ko‘rish</button><button type="button" class="no" id="ytAskNo">Keyinroq</button></div></div>
 <div class="invite ask" id="ask" role="alertdialog" aria-labelledby="askT" aria-hidden="true"><p id="askT"></p><div><button type="button" class="yes" id="askYes">Roziman</button><button type="button" class="no" id="askNo">Hozir emas</button></div></div>
 <button type="button" class="peek" id="peek" hidden><b id="peekN"></b><span id="peekT"></span></button>
 <div class="invite" id="invite" role="alertdialog" aria-labelledby="invT" aria-hidden="true"><p id="invT"></p><div><button type="button" class="yes" id="invYes">O‘ynash</button><button type="button" class="no" id="invNo">Keyinroq</button></div></div>
@@ -396,6 +428,25 @@ body.inside .pad{bottom:calc(env(safe-area-inset-bottom) + 52px)}
 .setb h4:first-child{margin-top:0}
 .setb .hint{margin-top:8px}
 </style>
+<div class="sheet" id="kinoS" aria-hidden="true" role="dialog" aria-labelledby="kiT">
+  <div class="sbox" style="width:min(460px,100%)">
+    <div class="shead"><h2 id="kiT">Kino</h2><button class="sx" data-close aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sbody kinob">
+      <button type="button" class="ytcur" id="ytCur" hidden><img id="ytCurI" alt=""><span><b>Hozirgi videoga qaytish</b><small id="ytCurS"></small></span></button>
+      <h4>YouTube’dan video</h4>
+      <form class="ytform" id="ytForm" novalidate>
+        <input class="inp" id="ytUrl" type="url" inputmode="url" autocomplete="off" placeholder="YouTube havolasini shu yerga qo‘ying" aria-label="YouTube havolasi">
+        <button class="btn1" type="submit">Ko‘rish</button>
+      </form>
+      <button type="button" class="lnk" id="ytPaste" hidden>Nusxalangan havolani qo‘yish</button>
+      <p class="hint">YouTube ilovasida videoni oching → <b>Ulashish</b> → <b>Nusxalash</b>, keyin shu yerga qo‘ying. Sherigingiz saytda bo‘lsa, ikkalangizda bir vaqtda o‘ynaydi: pauza va oldinga surish ham birga.</p>
+      <p class="err" id="ytErr" role="alert"></p>
+      <div id="ytRecentW" hidden><h4>Oxirgi ko‘rilganlar</h4><div class="ytrecent" id="ytRecent"></div></div>
+      <h4>Bizning kino</h4>
+      <button type="button" class="btn2" id="kinoArt">Rasmlarimizdan kino</button>
+    </div>
+  </div>
+</div>
 <div class="sheet" id="loveS" aria-hidden="true" role="dialog" aria-labelledby="lvT">
   <div class="sbox" style="width:min(420px,100%)">
     <div class="shead"><h2 id="lvT">Sherigim bilan</h2><button class="sx" data-close aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -597,13 +648,13 @@ const PLACES = [
   { id: 'gorka', name: 'Amerika gorkasi', text: 'Janub qutbini aylanib o‘tadigan pushti relslar. Qo‘llarni yuqoriga ko‘taring!' },
   { id: 'argimchoq', name: 'Juft arg‘imchoq', text: 'Ikki arg‘imchoq yonma-yon. Birga uchasiz, birga qo‘nasiz.' },
   { id: 'shar', name: 'Havo shari', text: 'Savatga chiqing: shar sizni sayyora atrofida bir aylantirib, yana shu yerga olib keladi.' },
-  { id: 'kino', name: 'Kinoteatr', text: 'Ikki o‘rindiqli kichkina kinoteatr. Ichkarida o‘zingiz chizgan rasmlardan kino ko‘rasiz.', soon: 'YouTube’dan film ko‘rish sayt internetga chiqqanda qo‘shiladi.' },
+  { id: 'kino', name: 'Kinoteatr', text: 'Ikki o‘rindiqli kichkina kinoteatr. YouTube’dan video qo‘yib, ikkalangiz bir vaqtda ko‘rasiz. O‘zingiz chizgan rasmlardan kino ham bor.' },
   { id: 'yulduz', name: 'Yulduzlar joyi', text: 'Ko‘rpacha, ikki yostiq va teleskop. Tunda yonma-yon yotib, osmonga tikilish uchun.' },
   { id: 'skameyka', name: 'Skameyka', text: 'Quyosh botishini tomosha qiladigan ikki kishilik skameyka. Stolchada ikki piyola choy kutib turibdi.' },
   { id: 'tulki', name: 'Tulki', text: 'Sayyoraning eng sodiq mehmoni.', soon: 'Keyinchalik adashib qolsangiz, u sizni sherigingiz tomon boshlab boradi.', act: 'Tulkini erkalash' },
   { id: 'chiroq', name: 'Chiroq', text: 'Har oqshom o‘zi yonadigan eski chiroq. Uni o‘zingiz ham yoqib-o‘chira olasiz.' },
   { id: 'kabutar', name: 'Kabutarlar', text: 'Ular doim juft-juft uchadi, hech qachon yolg‘iz emas. Ikkitasi hozir uy tomida dam olyapti.' },
-  { id: 'pochta', name: 'Pochta qutisi', text: 'Uzoqda bo‘lsangiz, bir-biringizga xat yozasiz, kabutar uni shu qutiga olib keladi.', soon: 'Xatlar 3-bosqichda ishga tushadi.' },
+  { id: 'pochta', name: 'Pochta qutisi', text: 'Uzoqda bo‘lsangiz, bir-biringizga xat yozasiz, kabutar uni shu qutiga olib keladi.' },
   { id: 'molbert', name: 'Molbert', text: 'Bo‘yoqlar va toza kanvas tayyor. Chizgan rasmlaringiz shu yerda va uydagi o‘qish xonasi devorida turadi.' },
 ];
 
@@ -2213,6 +2264,7 @@ addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (imgView.classList.contains('on')) { hideImg(); e.stopPropagation(); return; }
   if (openSheet === chatEl) { hideSheet(chatEl); e.stopPropagation(); return; }
+  if (YT.open && !openSheet) { ytClose(); e.stopPropagation(); return; }
   if (gcOpen()) return; if (openSheet) hideSheet(openSheet); else if (state === 'home') exitBuilding(); else if (state === 'ward' && wardFrom === 'play') closeWardrobe(false); else closeCard(); });
 $('#bNight').addEventListener('click', () => setNight(!nightT));
 // Sozlamalar oynasi: grafika sifati, nur effekti, fasl, vaqt, ovoz
@@ -2936,7 +2988,7 @@ const BLD = {
     rooms: [[50, 'Masjid', 'Tasbehni bosib zikr qiling. Qandilni bossangiz yonib-o‘chadi.']],
     rects: [[49.25, 50.75, -2.6, -2.35], [50.95, 51.55, -2.05, -1.45], [48.5, 49.0, -2.0, -1.5], [52.3, 53.1, 1.72, 2.08]] },
   kino: { stand: 10.5, min: 66.8, max: 73.2, spawn: [71.7, 2.0],
-    rooms: [[70, 'Kinozal', 'Ekranni bosing: rasmlaringizdan kino boshlanadi. Popkornni ham unutmang.']],
+    rooms: [[70, 'Kinozal', 'Ekranni bosing: YouTube’dan video qo‘ying yoki rasmlaringizdan kino ko‘ring.']],
     rects: [[67.6, 72.4, -2.6, -2.0], [68.9, 71.1, .5, 1.4], [69.7, 70.3, 1.95, 2.45], [72.5, 73.2, -1.9, -1.3]] },
   oyin: { stand: 10, min: 86.8, max: 93.2, spawn: [90, 2.1],
     rooms: [[90, 'O‘yinlar klubi', 'Avtomatlar, o‘yin stoli yoki javonni bosing: ikki kishilik o‘yinlar ochiladi.']],
@@ -3024,7 +3076,7 @@ function exitBuilding() {
   blink(() => {
     stopFilm(); homeEl.classList.remove('on'); homeEl.setAttribute('aria-hidden', 'true');
     state = 'play'; hud.classList.add('on'); controls.enabled = camMode === 'orbit'; idleT = 0;
-    loveStop(); IN.sit = null; disposeIn(); IN.bld = null;
+    loveStop(); IN.sit = null; ytClose(); disposeIn(); IN.bld = null;
     if (id && PL[id]) { me.pos.copy(standAt(id, BLD[id].stand)); me.fwd.copy(PL[id].face); FC.fwd.copy(PL[id].face).negate(); }
   });
 }
@@ -3070,7 +3122,7 @@ function homeAct(a) {
   else if (a === 'cart') { openLibrary(); renderAddBook(); }
   else if (a === 'chandelier') H.chand = !H.chand;
   else if (a === 'tasbeh') openTasbeh();
-  else if (a === 'screen' || a === 'projector') { if (FILM.on) stopFilm(); else startFilm(); }
+  else if (a === 'screen' || a === 'projector') { if (FILM.on) { stopFilm(); return; } openKino(); }
 }
 function inStep(dt, mv) {
   const A = IN.av; if (!A || !IN.bld) return;
@@ -3473,6 +3525,8 @@ async function netStart() {
   NET.offs.push(D.onChildChanged(cq, (sn) => onChatChg(sn.key, sn.val())));
   NET.chatMore = true;
   NET.offs.push(D.onValue(pref('love'), (sn) => onLove(sn.val())));
+  NET.offs.push(D.onValue(pref('cinema'), (sn) => onCinema(sn.val())));
+  NET.offs.push(D.onValue(D.ref(NET.db, '.info/serverTimeOffset'), (sn) => { YT.off = +sn.val() || 0; }));
   // o'qilganlik: har kim sherigining qaysi xabarigacha o'qiganini yozib qo'yadi
   NET.offs.push(D.onValue(pref('chatRead/' + NET.uid), (sn) => { const v = +sn.val() || 0; if (v > NET.readMe) NET.readMe = v; countUnread(); }));
   D.onDisconnect(pref('typing/' + NET.uid)).remove();
@@ -3511,7 +3565,7 @@ function netStop() {
   gDetach(); hideInvite(); GM.meta = null; GM.inv = '';
   NET.offs.forEach((f) => { try { f(); } catch (e) { /* bo'sh */ } }); NET.offs = [];
   try { NET.D.remove(pref('online/' + NET.uid)); } catch (e) { /* bo'sh */ }
-  stopTyping(); if (openSheet === chatEl) hideSheet(chatEl); hideImg(); loveFinish(); LOVE.ask = null; hideAsk();
+  stopTyping(); if (openSheet === chatEl) hideSheet(chatEl); hideImg(); loveFinish(); LOVE.ask = null; hideAsk(); ytClose(); YT.remote = null; hideYtAsk();
   Object.assign(NET, { on: false, uid: null, mateUid: null, cfgMate: null, rem: null, mateOn: false, chat: [], unread: 0, letters: new Map(), arts: null, books: null, lastStr: '',
     readMe: 0, readMate: 0, mateTyping: false, pend: new Set(), imgs: new Map(), imgLoad: new Map() });
   syncGameChat();
@@ -3897,6 +3951,177 @@ function updHearts(dt) {
   }
 }
 
+/* ---------------------------- Kinoteatr: YouTube’dan birga ko'rish ----------------------------
+   planet/cinema: { vid, by, st: 'play' | 'pause', at: soniya, ts: server vaqti, n }. Kim bosgan bo'lsa, o'shaniki yoziladi,
+   ikkinchi telefon o'sha joyga o'tadi. YouTube o'zi telefonga mos o'ynatgichni beradi. */
+const YT = { open: false, api: null, player: null, vid: '', remote: null, off: 0, ready: false, quietT: 0, joined: false, lastW: '', chk: 0 };
+const ytEl = $('#yt'), kinoEl = $('#kinoS'), ytAskEl = $('#ytAsk');
+const serverNow = () => Date.now() + (YT.off || 0);
+// Havoladan video kodini olish: youtu.be, watch?v=, shorts, live, embed yoki 11 belgili kod
+function ytParse(raw) {
+  const t = String(raw || '').trim(); if (!t) return null;
+  if (/^[\w-]{11}$/.test(t)) return { id: t, at: 0 };
+  let u; try { u = new URL(/^https?:\/\//i.test(t) ? t : 'https://' + t); } catch (e) { return null; }
+  const h = u.hostname.replace(/^(www|m|music)\./, ''); let id = '';
+  if (h === 'youtu.be') id = u.pathname.slice(1, 12);
+  else if (/(^|\.)youtube(-nocookie)?\.com$/.test(h)) { id = u.searchParams.get('v') || ''; const m = u.pathname.match(/^\/(shorts|live|embed|v)\/([\w-]{11})/); if (!id && m) id = m[2]; }
+  if (!/^[\w-]{11}$/.test(id)) return null;
+  const tm = u.searchParams.get('t') || u.searchParams.get('start') || ''; let at = 0;
+  if (/^\d+$/.test(tm)) at = +tm; else { const m = tm.match(/(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/); if (m) at = (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0); }
+  return { id, at };
+}
+function ytLoadApi() {
+  if (YT.api) return YT.api;
+  YT.api = new Promise((ok, no) => {
+    if (window.YT && window.YT.Player) { ok(window.YT); return; }
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (prev) try { prev(); } catch (e) { /* bo'sh */ } ok(window.YT); };
+    const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.async = true;
+    sc.onerror = () => { YT.api = null; no(new Error('yt')); }; document.head.append(sc);
+    setTimeout(() => { if (!(window.YT && window.YT.Player)) { YT.api = null; no(new Error('timeout')); } }, 15000);
+  });
+  return YT.api;
+}
+function openKino() {
+  $('#ytErr').textContent = ''; $('#ytUrl').value = '';
+  $('#ytPaste').hidden = !(navigator.clipboard && navigator.clipboard.readText);
+  const r = YT.remote, cur = $('#ytCur'); cur.hidden = !r;
+  if (r) { $('#ytCurI').src = 'https://i.ytimg.com/vi/' + r.vid + '/mqdefault.jpg'; $('#ytCurS').textContent = (r.st === 'play' ? 'O‘ynayapti' : 'Pauzada') + (NET.on && r.by !== NET.uid ? ' · ' + mateName() + ' qo‘ygan' : ''); }
+  renderRecent(); showSheet(kinoEl);
+}
+$('#ytCur').addEventListener('click', () => { hideSheet(kinoEl); stopFilm(); ytOpen(false); });
+$('#kinoArt').addEventListener('click', () => { hideSheet(kinoEl); startFilm(); });
+$('#ytPaste').addEventListener('click', async () => { try { const t = await navigator.clipboard.readText(); $('#ytUrl').value = t; if (ytParse(t)) ytPick(t); else $('#ytErr').textContent = 'Nusxada YouTube havolasi yo‘q.'; } catch (e) { $('#ytErr').textContent = 'Telefon nusxani bermadi: havolani o‘zingiz qo‘ying.'; } });
+$('#ytForm').addEventListener('submit', (e) => { e.preventDefault(); ytPick($('#ytUrl').value); });
+function ytPick(raw) {
+  const p = ytParse(raw);
+  if (!p) { $('#ytErr').textContent = 'Bu YouTube havolasiga o‘xshamayapti. Videoni YouTube’da oching → Ulashish → Nusxalash.'; return; }
+  hideSheet(kinoEl); stopFilm();
+  if (YT.remote && YT.remote.vid === p.id && !p.at) { ytOpen(false); return; } // shu video ketyapti: unga qo'shilamiz
+  if (NET.on) {
+    const v = { vid: p.id, by: NET.uid, st: 'play', at: p.at, ts: NET.D.serverTimestamp(), n: ((YT.remote && YT.remote.n) || 0) + 1 };
+    YT.lastW = 'play:' + p.id;
+    NET.D.set(pref('cinema'), v).catch(() => toast('Video ulashilmadi: internetni tekshiring.'));
+    NET.D.push(pref('cinemaRecent'), { vid: p.id, t: NET.D.serverTimestamp() }).catch(() => {});
+    YT.remote = Object.assign({}, v, { ts: serverNow() });
+  } else YT.remote = { vid: p.id, st: 'play', at: p.at, ts: Date.now(), by: 'me', n: 1 };
+  ytOpen(true);
+}
+// Oxirgi ko'rilgan videolar (bazadan)
+async function renderRecent() {
+  const w = $('#ytRecentW'), box = $('#ytRecent'); box.textContent = ''; w.hidden = true;
+  if (!NET.on) return;
+  try {
+    const sn = await NET.D.get(NET.D.query(pref('cinemaRecent'), NET.D.limitToLast(12)));
+    const v = sn.val() || {}, seen = new Set(), list = Object.keys(v).sort().reverse().map((k) => v[k]).filter((x) => x && /^[\w-]{11}$/.test(x.vid) && !seen.has(x.vid) && seen.add(x.vid)).slice(0, 5);
+    for (const x of list) {
+      const b = el('button'); b.type = 'button';
+      const im = new Image(); im.alt = ''; im.loading = 'lazy'; im.src = 'https://i.ytimg.com/vi/' + x.vid + '/mqdefault.jpg';
+      b.append(im, el('span', '', 'youtu.be/' + x.vid)); b.addEventListener('click', () => ytPick(x.vid)); box.append(b);
+    }
+    w.hidden = !list.length;
+  } catch (e) { /* bo'sh */ }
+}
+// Ikkinchi telefon: sherigingiz video qo'ydi
+function onCinema(v) {
+  const prev = YT.remote; YT.remote = v && /^[\w-]{11}$/.test(v.vid || '') ? v : null;
+  const r = YT.remote;
+  if (!r) { hideYtAsk(); return; }
+  if (YT.open) { ytApply(); return; }
+  const fresh = typeof r.ts !== 'number' || serverNow() - r.ts < 20 * 60e3;
+  const isNew = !prev || prev.vid !== r.vid || prev.n !== r.n;
+  if (r.by !== NET.uid && fresh && isNew && r.st === 'play' && (!prev || prev.vid !== r.vid) && (state === 'play' || state === 'home')) {
+    $('#ytAskT').textContent = mateName() + ' kinoteatrda YouTube’dan video qo‘ydi. Birga ko‘rasizmi?';
+    ytAskEl.classList.add('on'); ytAskEl.setAttribute('aria-hidden', 'false'); ping(); notify(mateName(), 'Kinoteatrda video qo‘ydi', 'kino');
+  }
+}
+function hideYtAsk() { ytAskEl.classList.remove('on'); ytAskEl.setAttribute('aria-hidden', 'true'); }
+$('#ytAskNo').addEventListener('click', hideYtAsk);
+$('#ytAskYes').addEventListener('click', () => { hideYtAsk(); ytJoin(); });
+function ytJoin() {
+  if (!YT.remote) return;
+  if (state === 'home' && IN.bld === 'kino') { ytOpen(false); return; }
+  if (state === 'home') exitBuilding();
+  setTimeout(() => { enterBuilding('kino'); setTimeout(() => ytOpen(false), 1300); }, state === 'home' ? 1300 : 0);
+}
+// O'ynatgichni ochish
+async function ytOpen(mine) {
+  const r = YT.remote; if (!r) return;
+  if (openSheet) hideSheet(openSheet);
+  YT.open = true; YT.joined = !!mine; ytEl.classList.add('on'); ytEl.setAttribute('aria-hidden', 'false');
+  inp.keys.clear(); inp.jx = inp.jy = 0; knob.style.transform = '';
+  ytStatus(); $('#ytHint').textContent = 'Yuklanmoqda…';
+  let Y; try { Y = await ytLoadApi(); } catch (e) { $('#ytHint').textContent = 'YouTube ochilmadi. Internetni tekshirib, qayta urinib ko‘ring.'; return; }
+  if (!YT.open) return;
+  const start = Math.max(0, Math.floor(ytTarget(r)));
+  if (YT.player && YT.vid === r.vid && YT.ready) { ytApply(); return; }
+  if (YT.player) { try { YT.player.destroy(); } catch (e) { /* bo'sh */ } YT.player = null; }
+  const host = $('.ytbox'); host.textContent = ''; const div = document.createElement('div'); div.id = 'ytPlayer'; host.append(div);
+  YT.vid = r.vid; YT.ready = false;
+  YT.player = new Y.Player('ytPlayer', {
+    videoId: r.vid, width: '100%', height: '100%',
+    playerVars: { playsinline: 1, rel: 0, modestbranding: 1, start, autoplay: 1, origin: location.origin },
+    events: {
+      onReady: () => { YT.ready = true; $('#ytHint').textContent = ''; ytApply(); },
+      onStateChange: (e) => ytLocal(e.data),
+      onError: (e) => { $('#ytHint').textContent = e.data === 101 || e.data === 150 || e.data === 100 ? 'Bu videoni egasi boshqa saytlarda ko‘rsatishga ruxsat bermagan. Boshqa video tanlang.' : 'Video ochilmadi. Boshqa havolani sinab ko‘ring.'; },
+    },
+  });
+  clearInterval(YT.chk); YT.chk = setInterval(ytDrift, 4000);
+}
+function ytClose() {
+  if (!YT.open) return;
+  YT.open = false; ytEl.classList.remove('on'); ytEl.setAttribute('aria-hidden', 'true'); clearInterval(YT.chk);
+  if (YT.player) { try { YT.player.destroy(); } catch (e) { /* bo'sh */ } }
+  YT.player = null; YT.ready = false; YT.vid = ''; $('.ytbox').innerHTML = '<div id="ytPlayer"></div>';
+}
+$('#ytBack').addEventListener('click', ytClose);
+$('#ytNew').addEventListener('click', () => { ytClose(); openKino(); });
+$('#ytChat').addEventListener('click', () => { if (NET.on) openChat(); else toast('Yozishma sayt internetga ulanganda ishlaydi.'); });
+const ytTarget = (r) => (r.st === 'play' ? (+r.at || 0) + Math.max(0, serverNow() - (typeof r.ts === 'number' ? r.ts : serverNow())) / 1000 : +r.at || 0);
+function ytStatus() {
+  const r = YT.remote, st = $('#ytSt');
+  if (!NET.on || !NET.mateUid) { st.textContent = 'YouTube'; st.classList.remove('on'); return; }
+  st.textContent = NET.mateOn ? 'Birga ko‘ryapsiz' : mateName() + ' hozir saytda emas';
+  st.classList.toggle('on', !!NET.mateOn);
+}
+// Bazadagi holatni o'ynatgichga qo'llash (sherigim bosgan tugma)
+function ytApply() {
+  const r = YT.remote, p = YT.player; ytStatus();
+  if (!r || !p || !YT.ready || !YT.open) return;
+  if (r.vid !== YT.vid) { ytOpen(false); return; }
+  YT.quietT = performance.now() + 900; // o'zimiz bosgan tugma deb yozib yubormaslik uchun
+  const want = ytTarget(r), cur = p.getCurrentTime ? p.getCurrentTime() : 0, ps = p.getPlayerState ? p.getPlayerState() : -1;
+  if (Math.abs(cur - want) > 1.6) p.seekTo(want, true);
+  if (r.st === 'play' && ps !== 1 && ps !== 3) { p.playVideo(); setTimeout(() => { if (YT.open && YT.player && YT.player.getPlayerState && YT.player.getPlayerState() !== 1 && YT.remote && YT.remote.st === 'play') $('#ytHint').textContent = 'Videodagi ▶ tugmasini bir marta bosing: telefon ovozli videoni o‘zi boshlashga ruxsat bermadi.'; }, 2000); }
+  if (r.st === 'pause' && (ps === 1 || ps === 3)) p.pauseVideo();
+}
+// Men bosgan tugma: o'ynat, pauza, oldinga surish
+function ytLocal(s) {
+  if (!YT.open || !YT.player) return;
+  if (s === 1) $('#ytHint').textContent = '';
+  if (performance.now() < YT.quietT || (s !== 1 && s !== 2 && s !== 0)) return;
+  const r = YT.remote, cur = YT.player.getCurrentTime ? YT.player.getCurrentTime() : 0;
+  if (s === 1 && !YT.joined) { // birinchi marta qo'shilish: sherigimdagi joyga o'tamiz
+    YT.joined = true;
+    if (r && r.st === 'play' && Math.abs(cur - ytTarget(r)) > 2) { YT.quietT = performance.now() + 900; YT.player.seekTo(ytTarget(r), true); }
+    if (r && r.st === 'play') return;
+  }
+  const st = s === 1 ? 'play' : 'pause';
+  if (r && r.st === st && Math.abs(cur - ytTarget(r)) < 1.6) return; // hech narsa o'zgarmadi
+  ytWrite(st, cur);
+}
+function ytWrite(st, at) {
+  const v = { vid: YT.vid, by: NET.on ? NET.uid : 'me', st, at: Math.round(at * 10) / 10, n: ((YT.remote && YT.remote.n) || 0) + 1 };
+  YT.remote = Object.assign({}, v, { ts: serverNow() });
+  if (NET.on) NET.D.set(pref('cinema'), Object.assign({}, v, { ts: NET.D.serverTimestamp() })).catch(() => {});
+}
+// Har 4 soniyada: ikki telefon orasidagi farq 2 soniyadan oshsa, to'g'rilanadi
+function ytDrift() {
+  const r = YT.remote, p = YT.player; if (!YT.open || !r || !p || !YT.ready || r.st !== 'play' || !p.getPlayerState || p.getPlayerState() !== 1) return;
+  if (Math.abs(p.getCurrentTime() - ytTarget(r)) > 2.2) { YT.quietT = performance.now() + 900; p.seekTo(ytTarget(r), true); }
+}
+
 // Sherigimni topish
 function findMate() {
   if (!NET.on) { toast('Sherigingiz sayt internetga chiqqanda shu yerda paydo bo‘ladi.'); return; }
@@ -3981,7 +4206,7 @@ function dayLabel(t) {
 }
 function syncBadge() {
   const n = NET.unread > 9 ? '9+' : String(NET.unread);
-  for (const id of ['#chBadge', '#hBadge']) { const b = $(id); b.textContent = n; b.hidden = !NET.unread; }
+  for (const id of ['#chBadge', '#hBadge', '#ytBadge']) { const b = $(id); b.textContent = n; b.hidden = !NET.unread; }
   $('#hChat').hidden = !NET.on;
   try { if (navigator.setAppBadge) { if (NET.unread) navigator.setAppBadge(NET.unread); else navigator.clearAppBadge(); } } catch (e) { /* bo'sh */ }
 }
@@ -4682,7 +4907,7 @@ function frameInner() {
   }
 
   // boshqaruv: avatar faqat joystik yoki klaviatura bilan yuradi
-  const mv = !openSheet && !gcOpen() && (state === 'play' || state === 'home') ? inputVec() : null;
+  const mv = !openSheet && !gcOpen() && !YT.open && (state === 'play' || state === 'home') ? inputVec() : null;
   let mdir = null, mmag = 0;
   if (mv && state === 'play' && me.av && camMode !== 'toOrbit') {
     const Rd = me.riding && RIDES[me.riding.kind];
@@ -4705,7 +4930,7 @@ function frameInner() {
   if (LOVE.cur && state === 'play') { lovePoseAv(me.av, true); lovePoseAv(mate.av, false); }
   if (NET.on && (state === 'play' || state === 'home')) netSend();
   updTag(tagMe, me); updTag(tagMate, mate); updBubble(); updPrompt();
-  padEl.classList.toggle('on', (state === 'play' || state === 'home') && !openSheet && !gcOpen());
+  padEl.classList.toggle('on', (state === 'play' || state === 'home') && !openSheet && !gcOpen() && !YT.open);
   document.body.classList.toggle('inside', state === 'home');
   $('#bCam').hidden = state === 'home';
   previewLight.intensity = state === 'ward' ? 26 : 0;

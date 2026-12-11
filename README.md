@@ -36,3 +36,10 @@ O‘yinlar klubida «Sherigim bilan (onlayn)» tanlanadi va o‘yin bosiladi. Sh
 - Bino ichidagi o‘rindiqlar (`BSEAT`): uyda kreslo, deraza oldi, oshxona stullari, karavot; kutubxona stullari; kinoteatr o‘rindiqlari; o‘yinlar klubidagi pufik va divan
 - Bino ichida ham yozishma tugmasi, yangi xabar tepada qisqa chiqadi; eski xabarlar yuqoriga surilganda yuklanadi
 - `database.rules.json`: xabar va rasmlarni faqat qo‘shish mumkin, o‘chirib yoki o‘zgartirib bo‘lmaydi
+
+## Kinoteatr: YouTube’dan birga ko‘rish
+
+- Kinozal ekranini bosing → YouTube havolasini qo‘ying (youtu.be, watch?v=, shorts, live; `t=` vaqti ham tushuniladi)
+- `planet/cinema`: { vid, by, st: play/pause, at, ts }. Kim tugma bossa, o‘sha yoziladi; ikkinchi telefon shu joyga o‘tadi, har 4 soniyada farq tekshiriladi
+- `planet/cinemaRecent`: oxirgi ko‘rilgan videolar
+- O‘ynatgich YouTube’ning rasmiy IFrame Player API’si; egasi boshqa saytlarda ko‘rsatishni taqiqlagan videolar ochilmaydi
