@@ -43,6 +43,7 @@ O‘yinlar klubida «Sherigim bilan (onlayn)» tanlanadi va o‘yin bosiladi. Sh
 - `planet/cinema`: { vid, by, st: play/pause, at, ts }. Kim tugma bossa, o‘sha yoziladi; ikkinchi telefon shu joyga o‘tadi, har 4 soniyada farq tekshiriladi
 - `planet/cinemaRecent`: oxirgi ko‘rilgan videolar
 - O‘ynatgich YouTube’ning rasmiy IFrame Player API’si; egasi boshqa saytlarda ko‘rsatishni taqiqlagan videolar ochilmaydi
+- Video kinozalning 3D ekranining o‘zida ko‘rinadi; video boshlanganda ikkalangiz o‘rindiqqa o‘tirasiz (Munisxon chapda, Behruz o‘ngda), kamera orqangizda turadi va ekran o‘rtada bo‘ladi. Katta qilish uchun: telefonni yotqizing yoki YouTube’ning to‘liq ekran tugmasi
 
 ## Mening YouTube’im
 

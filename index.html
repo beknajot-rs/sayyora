@@ -255,6 +255,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-o
 .yt{position:fixed;inset:0;z-index:28;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 30%,rgba(40,12,30,.94),rgba(6,4,16,.98));opacity:0;pointer-events:none;transition:opacity .35s}
 .yt.on{opacity:1;pointer-events:auto}
 .ytbar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 12px) 14px 10px}
+.yt.cine{background:none;pointer-events:none}
+.yt.cine .ytbar{position:relative;z-index:2;pointer-events:auto;background:linear-gradient(rgba(6,4,16,.75),rgba(6,4,16,0))}
+.yt.cine .ytstage{display:block;flex:1;padding:0}
+.yt.cine .ytbox{position:fixed;left:0;top:0;width:640px;aspect-ratio:auto;border-radius:0;box-shadow:none;transform-origin:0 0;pointer-events:auto;will-change:transform}
+.yt.cine .ythint{position:fixed;left:0;right:0;bottom:0;text-shadow:0 1px 8px rgba(0,0,0,.8);pointer-events:none}
+body.watching .home .htop,body.watching .home .hhint{opacity:0;pointer-events:none}
+body.watching .home .htop>*{pointer-events:none}
 .ytbar .ytst{flex:1;min-width:0;font-size:13.5px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 .ytbar .ytst.on{color:#8fe3a6}
 .ytstage{flex:1;display:grid;place-items:center;padding:0 10px;min-height:0}
@@ -2519,7 +2526,8 @@ const homeScene = new THREE.Scene(); homeScene.background = new THREE.Color('#1a
 const homeCam = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, .1, 100);
 const HX = [-7, 0, 7]; // uy xonalari: yotoqxona, o'qish xonasi, oshxona
 const BX = { kutubxona: 30, masjid: 50, kino: 70, oyin: 90 }; // boshqa binolar ichi shu x da turadi
-const H = { root: new THREE.Group(), hitRoot: new THREE.Group(), hits: [], camX: -7, panMax: 0, dist: 10,
+const H = { root: new THREE.Group(), hitRoot: new THREE.Group(), hits: [], camX: -7, panMax: 0, dist: 10, snap: true,
+  camT: new THREE.Vector3(), lookT: new THREE.Vector3(), look: new THREE.Vector3(),
   fairy: true, lamps: true, readLamp: true, pendant: true, deskLamp: true, chand: true, tea: 0, cooking: false, frames: [], steam: [], beam: null };
 homeScene.add(H.root, H.hitRoot); homeScene.environment = envTex;
 H.hemi = new THREE.HemisphereLight('#fff3e0', '#6b5a7a', 1.15); homeScene.add(H.hemi);
@@ -3043,12 +3051,12 @@ function nearSeat(maxD, name) {
   S.forEach((st, i) => { if (seatTaken(i) || (name && st[4] !== name)) return; const d = Math.hypot(st[0] - IN.x, st[1] - IN.z); if (d < bd) { bd = d; best = i; } });
   return best;
 }
-function sitIn(i) {
+function sitIn(i, quiet) {
   const st = (BSEAT[IN.bld] || [])[i]; if (!st || !IN.av) return;
-  if (seatTaken(i)) { toast('Bu joy band: unda sherigingiz o‘tiribdi.'); return; }
+  if (seatTaken(i)) { if (!quiet) toast('Bu joy band: unda sherigingiz o‘tiribdi.'); return; }
   loveStop();
   IN.pre = [IN.x, IN.z]; IN.sit = i; IN.x = st[0]; IN.z = st[1]; IN.yaw = st[3];
-  toast(SEAT_TOAST[st[4]] + ' Turish uchun joystikni suring.');
+  if (!quiet) toast(SEAT_TOAST[st[4]] + ' Turish uchun joystikni suring.');
 }
 function standIn() {
   if (IN.sit == null) return;
@@ -3093,7 +3101,7 @@ function enterBuilding(id) {
     state = 'home'; IN.bld = id; hud.classList.remove('on'); controls.enabled = false; controls.autoRotate = false; fly = null; tip.classList.remove('on');
     disposeIn(); if (me.cfg) { IN.av = buildAvatar(me.cfg); homeScene.add(IN.av.group); }
     loveStop(); const b = BLD[id]; IN.x = b.spawn[0]; IN.z = b.spawn[1]; IN.yaw = 0; IN.room = -1; IN.sit = null;
-    renderTabs(); homeView(); H.camX = camClamp(IN.x); syncRoom();
+    renderTabs(); homeView(); H.camX = camClamp(IN.x); H.snap = true; syncRoom();
     Hm.window.map = Hm.window.emissiveMap = nightT ? winNightTex : winDayTex;
     if (id === 'kino') filmIdle();
     homeEl.classList.add('on'); homeEl.setAttribute('aria-hidden', 'false');
@@ -3177,14 +3185,25 @@ function updHome(dt, mv) {
   inStep(dt, mv); updMateIn(dt);
   if (LOVE.cur) { lovePoseAv(IN.av, true); lovePoseAv(IN.mav, false); }
   H.camX += (camClamp(IN.x) - H.camX) * Math.min(1, dt * 4);
-  homeCam.position.set(H.camX, 2.4 + H.dist * .1, H.dist + .4); homeCam.lookAt(H.camX, 1.3, -.8);
+  const cine = IN.bld === 'kino' && (YT.open || IN.sit != null);
+  if (cine) {
+    // ekran (4 x 2.25) to'liq sig'adigan va boshlar ekranni to'smaydigan joy: o'rindiqlar ortida, biroz tepada
+    const tv = Math.tan(22.5 * D2R), th = tv * homeCam.aspect;
+    const D = Math.max(2.3 / th, 1.42 / tv, 5.6), zc = SCR.z + D, a = zc - .92;
+    const cy = Math.max(2.3, (D * 1.75 - a * .675) / 3.44 + .22);
+    H.camT.set(SCR.x, cy, zc); H.lookT.set(SCR.x, SCR.y - .32, SCR.z);
+  } else { H.camT.set(H.camX, 2.4 + H.dist * .1, H.dist + .4); H.lookT.set(H.camX, 1.3, -.8); }
+  if (H.snap) { homeCam.position.copy(H.camT); H.look.copy(H.lookT); H.snap = false; }
+  else { const kc = 1 - Math.exp(-dt * (cine ? 3.2 : 6)); homeCam.position.lerp(H.camT, kc); H.look.lerp(H.lookT, kc); }
+  homeCam.lookAt(H.look);
+  ytPlace();
   Hm.shadeBed.emissiveIntensity = H.lamps ? 1.4 : .05; H.lBed.intensity = H.lamps ? 6 : 0;
   Hm.fairy.emissiveIntensity = H.fairy ? 1.5 + Math.sin(T * 3) * .25 : .05;
   Hm.shadeRead.emissiveIntensity = H.readLamp ? 1.4 : .05; H.lRead.intensity = H.readLamp ? 6 : 0;
   Hm.shadeKit.emissiveIntensity = H.pendant ? 1.4 : .05; H.lKit.intensity = H.pendant ? 6 : 0;
   Hm.bankerShade.emissiveIntensity = H.deskLamp ? 1.2 : .05; H.lLib.intensity = H.deskLamp ? 5 : .8;
   Hm.chand.emissiveIntensity = H.chand ? 1.6 : .05; H.lMos.intensity = H.chand ? 7 : .8;
-  const film = FILM.on && IN.bld === 'kino';
+  const film = (FILM.on || YT.open) && IN.bld === 'kino';
   H.hemi.intensity = film ? .45 : 1.5; H.lCin.intensity = film ? .6 : 5; H.beam.material.opacity = film ? .09 + Math.sin(T * 23) * .01 : 0;
   if (FILM.on) drawFilm(dt);
   if (IN.bld === 'oyin') { Hm.neonP.emissiveIntensity = 1.5 + Math.sin(T * 2.3) * .25; Hm.neonB.emissiveIntensity = 1.5 + Math.sin(T * 1.7 + 1) * .25; Hm.screens.forEach((m, i) => { m.emissiveIntensity = 1 + Math.sin(T * 4 + i * 2) * .12; }); }
@@ -4198,8 +4217,9 @@ async function ytOpen(mine) {
   const r = YT.remote; if (!r) return;
   if (openSheet) hideSheet(openSheet);
   YT.open = true; YT.joined = !!mine; ytEl.classList.add('on'); ytEl.setAttribute('aria-hidden', 'false');
+  ytSeat(); ytScreenBlack(); YT.bw = 0;
   inp.keys.clear(); inp.jx = inp.jy = 0; knob.style.transform = '';
-  ytStatus(); $('#ytHint').textContent = 'Yuklanmoqda…';
+  ytStatus(); $('#ytHint').textContent = '';
   let Y; try { Y = await ytLoadApi(); } catch (e) { $('#ytHint').textContent = 'YouTube ochilmadi. Internetni tekshirib, qayta urinib ko‘ring.'; return; }
   if (!YT.open) return;
   const start = Math.max(0, Math.floor(ytTarget(r)));
@@ -4220,13 +4240,51 @@ async function ytOpen(mine) {
 }
 function ytClose() {
   if (!YT.open) return;
-  YT.open = false; ytEl.classList.remove('on'); ytEl.setAttribute('aria-hidden', 'true'); clearInterval(YT.chk);
+  YT.open = false; ytEl.classList.remove('on', 'cine'); ytEl.setAttribute('aria-hidden', 'true'); clearInterval(YT.chk);
+  const bx = $('.ytbox'); bx.style.transform = ''; bx.style.width = ''; bx.style.height = ''; if (!FILM.on) filmIdle(); document.body.classList.remove('watching');
   if (YT.player) { try { YT.player.destroy(); } catch (e) { /* bo'sh */ } }
   YT.player = null; YT.ready = false; YT.vid = ''; $('.ytbox').innerHTML = '<div id="ytPlayer"></div>';
 }
 $('#ytBack').addEventListener('click', ytClose);
 $('#ytNew').addEventListener('click', () => { ytClose(); openKino(); });
 $('#ytChat').addEventListener('click', () => { if (NET.on) openChat(); else toast('Yozishma sayt internetga ulanganda ishlaydi.'); });
+// Kino boshlanganda o'z o'rindig'imga o'tiraman: Munisxon chapda, Behruz o'ngda (sherigim o'tirgan bo'lsa, bo'sh joyga)
+function ytSeat() {
+  if (state !== 'home' || IN.bld !== 'kino' || IN.sit != null || !IN.av) return;
+  let i = user && user.slot === 'b' ? 1 : 0; if (seatTaken(i)) i = 1 - i;
+  if (!seatTaken(i)) sitIn(i, true);
+}
+function ytScreenBlack() { fctx.fillStyle = '#000'; fctx.fillRect(0, 0, 640, 360); filmTex.needsUpdate = true; }
+// Kinozal ekrani (3D): markazi va o'lchami. O'ynatgich shu to'rtburchakka aniq yopishtiriladi.
+const SCR = { x: BX.kino, y: 1.8, z: -2.52, w: 4.0, h: 2.25 };
+const scrP = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+function ytPlace() {
+  const cineOn = YT.open && state === 'home' && IN.bld === 'kino';
+  ytEl.classList.toggle('cine', cineOn);
+  document.body.classList.toggle('watching', YT.open && state === 'home');
+  if (!cineOn) return;
+  const rc = canvas.getBoundingClientRect(), pts = [];
+  [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sy], i) => { // chap-tepa, o'ng-tepa, chap-past, o'ng-past
+    scrP[i].set(SCR.x + sx * SCR.w / 2, SCR.y + sy * SCR.h / 2, SCR.z + .01).project(homeCam);
+    pts.push(rc.left + (scrP[i].x + 1) / 2 * rc.width, rc.top + (1 - scrP[i].y) / 2 * rc.height);
+  });
+  if (!pts.every(Number.isFinite) || scrP.some((p) => p.z > 1)) return;
+  const bx = $('.ytbox'), topW = Math.hypot(pts[2] - pts[0], pts[3] - pts[1]);
+  let w = Math.max(160, Math.min(1920, Math.round(topW))); if (Math.abs(w - (YT.bw || 0)) < 8) w = YT.bw; else { YT.bw = w; bx.style.width = w + 'px'; bx.style.height = Math.round(w * 9 / 16) + 'px'; }
+  bx.style.transform = quadCSS(w, Math.round(w * 9 / 16), pts);
+  const portrait = rc.height > rc.width * 1.15;
+  if (portrait && !$('#ytHint').textContent) $('#ytHint').textContent = 'Telefonni yotqizsangiz, ekran kattaroq ko‘rinadi.';
+}
+// To'rtburchakni ekrandagi to'rt nuqtaga joylash (perspektiva bilan): CSS matrix3d
+function quadCSS(w, h, d) {
+  const adj = (m) => [m[4] * m[8] - m[5] * m[7], m[2] * m[7] - m[1] * m[8], m[1] * m[5] - m[2] * m[4], m[5] * m[6] - m[3] * m[8], m[0] * m[8] - m[2] * m[6], m[2] * m[3] - m[0] * m[5], m[3] * m[7] - m[4] * m[6], m[1] * m[6] - m[0] * m[7], m[0] * m[4] - m[1] * m[3]];
+  const mm = (a, b) => { const c = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { let s2 = 0; for (let k = 0; k < 3; k++) s2 += a[3 * i + k] * b[3 * k + j]; c[3 * i + j] = s2; } return c; };
+  const mv = (m, v) => [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]];
+  const basis = (p) => { const m = [p[0], p[2], p[4], p[1], p[3], p[5], 1, 1, 1], v = mv(adj(m), [p[6], p[7], 1]); return mm(m, [v[0], 0, 0, 0, v[1], 0, 0, 0, v[2]]); };
+  const t = mm(basis(d), adj(basis([0, 0, w, 0, 0, h, w, h])));
+  for (let i = 0; i < 9; i++) t[i] /= t[8];
+  return 'matrix3d(' + [t[0], t[3], 0, t[6], t[1], t[4], 0, t[7], 0, 0, 1, 0, t[2], t[5], 0, t[8]].map((x) => +x.toFixed(8)).join(',') + ')';
+}
 const ytTarget = (r) => (r.st === 'play' ? (+r.at || 0) + Math.max(0, serverNow() - (typeof r.ts === 'number' ? r.ts : serverNow())) / 1000 : +r.at || 0);
 function ytStatus() {
   const r = YT.remote, st = $('#ytSt');
