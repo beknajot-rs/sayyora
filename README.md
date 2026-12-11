@@ -43,3 +43,10 @@ O‘yinlar klubida «Sherigim bilan (onlayn)» tanlanadi va o‘yin bosiladi. Sh
 - `planet/cinema`: { vid, by, st: play/pause, at, ts }. Kim tugma bossa, o‘sha yoziladi; ikkinchi telefon shu joyga o‘tadi, har 4 soniyada farq tekshiriladi
 - `planet/cinemaRecent`: oxirgi ko‘rilgan videolar
 - O‘ynatgich YouTube’ning rasmiy IFrame Player API’si; egasi boshqa saytlarda ko‘rsatishni taqiqlagan videolar ochilmaydi
+
+## Mening YouTube’im
+
+- Google orqali kirish (faqat ko‘rish huquqi, `youtube.readonly`): layk bosilgan videolar, playlistlar, obunalardagi yangi videolar, qidiruv
+- Token faqat shu qurilmada saqlanadi (1 soat), serverga yozilmaydi
+- iPhone’dagi o‘rnatilgan ilovada Google sahifasiga o‘tib, qaytib keladi; boshqa joylarda kichik oyna ochiladi
+- Ilova Google’da «sinov» holatida: kirishi mumkin bo‘lgan Gmail’lar Google Cloud → Google Auth Platform → Audience → Test users ro‘yxatiga qo‘shiladi
