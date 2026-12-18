@@ -106,11 +106,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-o
 .seasons{display:flex;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .seasons button{height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--soft);font-size:14px;font-weight:700;cursor:pointer}
 .seasons button[aria-pressed=true]{background:var(--ink);color:#1d1842}
+.nyc{position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 66px);display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 9px;border-radius:999px;border:1px solid rgba(255,214,120,.42);background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:700 13px/1 Nunito,sans-serif;color:#ffe6a6;cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nyc svg{width:19px;height:19px;flex:none}
+.nybig{position:fixed;inset:0;z-index:9;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .5s;text-align:center;padding:0 16px}
+.nybig.on{opacity:1}
+.nybig b{display:block;font:700 clamp(96px,30vw,230px)/1 Comfortaa,sans-serif;color:#fff6dc;text-shadow:0 0 28px rgba(255,200,120,.85),0 0 90px rgba(255,110,160,.6)}
+.nybig.cel b{font-size:clamp(76px,22vw,180px)}
+.nybig small{display:block;margin-top:12px;font:700 clamp(20px,5.4vw,36px)/1.25 Comfortaa,sans-serif;color:#ffd9e2;text-shadow:0 2px 16px rgba(0,0,0,.6)}
+.nybig b.pop{animation:nypop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes nypop{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:1}}
 @media (max-width:560px){.tools .ib span{display:none}.tools .ib{padding:0;width:44px}.tools{gap:6px}}
 </style>
 <div class="hud" id="hud">
   <div class="top">
     <div class="brand">Bemunora<small id="hello"></small></div>
+    <button class="nyc" id="nyChip" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8l4 5.4h-2l4 5h-2.4l4.4 5.3H4l4.4-5.3H6l4-5H8z" fill="#3fd48a"/><rect x="10.8" y="19.3" width="2.4" height="3.2" rx=".6" fill="#b07a4a"/><circle cx="12" cy="3.4" r="1.9" fill="#ffd166"/><circle cx="10" cy="12.6" r="1" fill="#ff4d6d"/><circle cx="14.2" cy="16.2" r="1" fill="#5ab8ff"/><circle cx="13.3" cy="9.8" r=".9" fill="#ffd166"/><circle cx="8.6" cy="17" r=".9" fill="#ff7ae0"/></svg><span id="nyTxt"></span></button>
     <div class="tools">
       <button class="ib" id="bWard" aria-label="Garderob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6.5a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9V10l8.2 5.4a1.4 1.4 0 0 1-.8 2.6H4.6a1.4 1.4 0 0 1-.8-2.6L12 10"/></svg><span>Garderob</span></button>
       <button class="ib" id="bChat" aria-label="Yozishma" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-11.1 6.6L4 20.5l1.4-4.6A7.5 7.5 0 1 1 20 12.5z"/></svg><span>Yozishma</span><b class="badge" id="chBadge" hidden>0</b></button>
@@ -123,6 +133,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-o
     <div class="places" id="places" aria-label="Joylar"></div>
   </div>
 </div>
+<div class="nybig" id="nyBig" aria-live="polite"><div><b id="nyBigN"></b><small id="nyBigS"></small></div></div>
 
 <style>
 .card{position:fixed;z-index:4;left:50%;top:calc(env(safe-area-inset-top) + 70px);max-height:calc(100vh - 330px);overflow-y:auto;width:min(420px,calc(100% - 28px));transform:translate(-50%,-12px);background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:24px;padding:18px 20px 18px;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;box-shadow:0 20px 60px rgba(0,0,0,.4)}
@@ -353,7 +364,7 @@ body.watching .home .htop>*{pointer-events:none}
 .fld{display:block;font-size:14px;font-weight:700;color:var(--soft);margin:12px 0 6px}
 .inp{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);padding:10px 14px;font-size:16px;outline:none}
 .inp:focus{border-color:var(--rose)}
-textarea.inp{min-height:180px;resize:vertical;line-height:1.5}
+textarea.inp{min-height:180px;resize:vertical;line-height:1.5;font-family:inherit}
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="yt" id="yt" role="dialog" aria-label="YouTube kinosi" aria-hidden="true">
@@ -511,6 +522,7 @@ body.inside .pad{bottom:calc(env(safe-area-inset-bottom) + 52px)}
       <div class="seg"><button type="button" data-q="yuqori">Yuqori</button><button type="button" data-q="orta">O‘rta</button><button type="button" data-q="tejamkor">Tejamkor</button></div>
       <p class="hint" id="sQualHint"></p>
       <div id="sFxRow"><h4>Nur effekti</h4><div class="seg"><button type="button" data-fx="1">Yoqilgan</button><button type="button" data-fx="0">O‘chiq</button></div><p class="hint">Chiroqlar, yulduzlar va neon yozuvlar mayin nur sochadi.</p></div>
+      <div id="sNyRow" hidden><h4>Yangi yil bezaklari</h4><div class="seg"><button type="button" data-ny="1">Yoqilgan</button><button type="button" data-ny="0">O‘chiq</button></div><p class="hint">Archa, chiroqlar, mushaklar va yangi yilgacha qolgan vaqt. 15-yanvarda o‘zi yig‘ishtiriladi.</p></div>
       <h4>Fasl</h4>
       <div class="seg" id="seasons"><button type="button" data-s="bahor">Bahor</button><button type="button" data-s="yoz">Yoz</button><button type="button" data-s="kuz">Kuz</button><button type="button" data-s="qish">Qish</button></div>
       <h4>Vaqt</h4>
@@ -577,6 +589,23 @@ body.inside .pad{bottom:calc(env(safe-area-inset-bottom) + 52px)}
 .letter.new{box-shadow:0 0 0 2px var(--rose)}
 .letter header{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#8a6f5a;margin-bottom:6px}
 .letter p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.6 Nunito,sans-serif}
+.nyhead{margin:0;font:700 17px/1.35 Comfortaa,sans-serif;color:#ffe6a6;font-variant-numeric:tabular-nums}
+.nyb h3{margin:22px 0 10px}
+.gift{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.05);margin-bottom:10px}
+.gbox{flex:none;position:relative;width:52px;height:46px;margin-top:14px;border-radius:8px;box-shadow:inset 0 -7px 0 rgba(0,0,0,.16)}
+.gbox::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:9px;margin-left:-4.5px;background:#fff4dc}
+.gbox::after{content:'';position:absolute;left:-4px;right:-4px;top:-10px;height:13px;border-radius:4px;background:inherit;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),inset 0 0 0 0 transparent;transition:transform .5s}
+.gift.opened .gbox::after{transform:translate(9px,-12px) rotate(20deg)}
+.gtx{flex:1;min-width:0}
+.gtx b{display:block;font:700 15.5px/1.3 Comfortaa,sans-serif}
+.gtx small{display:block;margin-top:5px;font-size:13.5px;color:var(--soft)}
+.gtx .btn1{margin-top:10px}
+.gtx .lnk{margin-top:8px}
+.gmsg{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#fffaf2;color:#3a2a22;white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.6 Nunito,sans-serif}
+.wraps{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.wraps button{width:42px;height:42px;border-radius:10px;border:2px solid rgba(255,255,255,.22);cursor:pointer;padding:0}
+.wraps button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px rgba(255,143,163,.55)}
+textarea.inp.ny{min-height:120px}
 .bubble{position:fixed;left:0;top:0;z-index:2;pointer-events:none;max-width:220px;padding:7px 12px;border-radius:14px;background:#fffaf2;color:#2b2346;font-size:13.5px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transition:opacity .3s;overflow-wrap:anywhere}
 .bubble.on{opacity:1}
 </style>
@@ -603,6 +632,12 @@ body.inside .pad{bottom:calc(env(safe-area-inset-bottom) + 52px)}
   </div>
 </div>
 
+<div class="sheet" id="nyS" aria-hidden="true" role="dialog" aria-labelledby="nyT">
+  <div class="sbox tall" style="width:min(520px,100%)">
+    <div class="shead"><h2 id="nyT">Archa ostidagi sovg‘alar</h2><button class="sx" data-close aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sbody nyb" id="nyBody"></div>
+  </div>
+</div>
 <div class="sheet" id="tsb" aria-hidden="true" role="dialog" aria-labelledby="tsT">
   <div class="sbox" style="width:min(420px,100%)">
     <div class="shead"><h2 id="tsT">Tasbeh</h2><button class="sx" data-close aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -667,6 +702,15 @@ const FB = FIREBASE_CONFIG && !/claudeusercontent\.com$/.test(location.hostname)
 
 const LINES = ['Bemunora bor, lekin uni hech kim topa olmaydi.', 'Faqat biz ikkimiz.'];
 
+// Yangi yil: 1-dekabrdan 14-yanvargacha o'zi chiqadi (Toshkent vaqti, UTC+5)
+function nyInfo(now) {
+  const t = new Date(now + 5 * 3600e3), y = t.getUTCFullYear(), m = t.getUTCMonth(), year = m === 11 ? y + 1 : y;
+  return { year, target: Date.UTC(year, 0, 1) - 5 * 3600e3, season: m === 11 || (m === 0 && t.getUTCDate() <= 14) };
+}
+const NY = Object.assign({ off: 0, on: false, strings: [], gifts: new Map(), slotSets: [], root: null, archa: null, house: null, inTree: null,
+  cel: false, hi: false, lastFw: 0, fwBusy: 0, chipTxt: '', big: -1, headEl: null, headReady: false, draft: '' }, nyInfo(Date.now()));
+NY.on = NY.season && lsGet('sayyora-ny', true) !== false;
+
 const PLACES = [
   { id: 'butun', name: 'Butun sayyora' },
   { id: 'men', name: 'Avatarim' },
@@ -693,6 +737,7 @@ const PLACES = [
   { id: 'pochta', name: 'Pochta qutisi', text: 'Uzoqda bo‘lsangiz, bir-biringizga xat yozasiz, kabutar uni shu qutiga olib keladi.' },
   { id: 'molbert', name: 'Molbert', text: 'Bo‘yoqlar va toza kanvas tayyor. Chizgan rasmlaringiz shu yerda va uydagi o‘qish xonasi devorida turadi.' },
 ];
+if (NY.season) PLACES.splice(3, 0, { id: 'archa', name: 'Yangi yil archasi', get text() { return nyCardText(); } });
 
 // Fasllar: yer, barg va buta ranglari hamda havodagi zarrachalar
 const SEASON = {
@@ -950,6 +995,7 @@ const M = {
   fox: sm('#ea7a3c'), foxWhite: sm('#fff6ea'), foxDark: sm('#4a2c1f'),
   libWall: sm('#8bb7dc'), cinema: sm('#7656ad'), cinemaDark: sm('#2a1846'), mail: sm('#4f7fd0'),
   snowman: sm('#ffffff', { roughness: .7 }), carrot: sm('#ff8a2a'), coal: sm('#222222'), scarf: sm('#e04b5a'),
+  ice: sm('#e4f5ff', { roughness: .12, metalness: .1, emissive: '#8fcfff', emissiveIntensity: .22, envMapIntensity: 1 }),
   cup1: sm('#ff9fb4'), cup2: sm('#9fc3ff'), cushion1: sm('#f4a7b9'), cushion2: sm('#a9c6f5'),
   water: sm('#ffffff', { map: waterTex, roughness: .18, metalness: .05, emissive: '#1d6f9e', emissiveIntensity: .3, side: THREE.DoubleSide, envMapIntensity: 1.2 }),
   glass: sm('#eaf7ff', { transparent: true, opacity: .22, roughness: .05, metalness: .2, depthWrite: false, envMapIntensity: 1.4 }),
@@ -1796,6 +1842,8 @@ dyn.trees = L.trees.map(([kind, la, lo]) => { const n = at(la, lo); const t = pu
 // Qorbobolar juftligi (faqat qishda ko'rinadi)
 for (const dx of [-.45, .45]) put(buildSnowman(), at(L.qorbobo[0], L.qorbobo[1], dx, 0), L.qorbobo[2] + dx * .4);
 occupy(at(L.qorbobo[0], L.qorbobo[1]), 5);
+const NYL = [7, 9, .5]; // yangi yil archasi: [kenglik, uzunlik, burilish]
+if (NY.season) occupy(at(NYL[0], NYL[1]), 9.5);
 
 // Atirgullar gulzori
 {
@@ -1939,6 +1987,120 @@ function addPair(axis, r, speed, phase) {
 addPair(new THREE.Vector3(.3, 1, .2), R + 3.2, .22, 0);
 addPair(new THREE.Vector3(-.6, .5, -.7), R + 4, -.17, 2);
 
+// ---------- Yangi yil bezaklari: archa, chiroqlar shodasi, qor va muzchalar
+let nySeed = 2027;
+function nyR() { nySeed = (nySeed + 0x6D2B79F5) | 0; let t = Math.imul(nySeed ^ (nySeed >>> 15), 1 | nySeed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+const NY_COLS = ['#ff3b4f', '#ffc93f', '#3fe08a', '#4aa3ff', '#ff6fcf', '#fff0cc'].map((c) => new THREE.Color(c));
+const NY_WRAP = ['#e0344d', '#2f8f5b', '#3c6fd8', '#f2b632', '#b65bd6', '#ff8fb0'];
+const NYM = {
+  fir: sm('#23794f', { roughness: .8, side: THREE.DoubleSide }), fir2: sm('#2f9161', { roughness: .8, side: THREE.DoubleSide }),
+  balls: ['#e3263f', '#f2b632', '#3c7be0', '#dfe4ec', '#c74fd6', '#ff7a9c'].map((c) => sm(c, { metalness: .5, roughness: .22, envMapIntensity: 1 })),
+  star: sm('#ffd54a', { emissive: '#ffb21f', emissiveIntensity: 1.5, metalness: .3, roughness: .35 }),
+  red: sm('#d7263d', { roughness: .6 }), ribbon: sm('#fff3d6', { roughness: .45, metalness: .1 }),
+  wrap: NY_WRAP.map((c) => sm(c, { roughness: .55 })),
+};
+const bulbGeo = new THREE.IcosahedronGeometry(1, 1), nyM4 = new THREE.Matrix4(), nyC = new THREE.Color();
+const starGlowTex = radial([[0, 'rgba(255,248,220,1)'], [.16, 'rgba(255,228,150,.8)'], [.42, 'rgba(255,190,90,.22)'], [1, 'rgba(255,170,80,0)']], 128);
+// Chiroqlar shodasi: kichkina rangli sharchalar va ularning atrofidagi mayin nur
+function lightString(pts, parent, r, halo, home) {
+  const n = pts.length, inst = new THREE.InstancedMesh(bulbGeo, new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), n);
+  pts.forEach((p, i) => { nyM4.makeScale(r, r, r).setPosition(p); inst.setMatrixAt(i, nyM4); inst.setColorAt(i, NY_COLS[i % 6]); });
+  inst.userData = { dynamic: true, noShadow: true }; parent.add(inst);
+  const g = new THREE.BufferGeometry().setFromPoints(pts); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  const hp = new THREE.Points(g, new THREE.PointsMaterial({ size: halo, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  hp.userData = { dynamic: true, noShadow: true }; parent.add(hp);
+  const st = { inst, halo: hp, n, ph: nyR() * 9, home: !!home }; NY.strings.push(st); return st;
+}
+// Archa qavati: chetlari to'lqinsimon osilib turadigan konus
+function tierGeo(r, h, amp) {
+  const g = new THREE.ConeGeometry(r, h, 30, 4, true), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = Math.pow((h / 2 - y) / h, 3), w = Math.cos(Math.atan2(z, x) * 9);
+    p.setXYZ(i, x * (1 + f * .07 * w), y - f * amp * (.6 + .4 * w), z * (1 + f * .07 * w));
+  }
+  g.computeVertexNormals(); return g;
+}
+const TIERS = [[.42, 1.25, 1.15], [.92, 1.15, .95], [1.42, 1.05, .76], [1.92, .95, .57], [2.42, .82, .38]]; // [pastki y, balandlik, radius]
+const tierR = (y) => { let m = 0; for (const [yb, h, r] of TIERS) if (y >= yb - .08 && y <= yb + h) m = Math.max(m, r * (1 - Math.max(0, y - yb) / h)); return m; };
+function giftBox(w, h, d, mat, parent) {
+  const b = new THREE.Group(); parent.add(b);
+  mesh(new BoxG(w, h, d), mat, 0, h / 2, 0, b);
+  mesh(new BoxG(w + .014, h + .014, .045), NYM.ribbon, 0, h / 2, 0, b); mesh(new BoxG(.045, h + .014, d + .014), NYM.ribbon, 0, h / 2, 0, b);
+  for (const k of [-1, 1]) { const l = mesh(new TorG(.045, .014, 6, 14), NYM.ribbon, k * .04, h + .035, 0, b); l.rotation.z = k * .65; }
+  return b;
+}
+function buildArcha(home) {
+  const g = new THREE.Group();
+  mesh(new CylG(.12, .17, .62, 10), M.darkWood, 0, .31, 0, g);
+  TIERS.forEach(([yb, h, r], i) => {
+    mesh(tierGeo(r, h, .1), i % 2 ? NYM.fir2 : NYM.fir, 0, yb + h / 2, 0, g);
+    mesh(tierGeo(r * .66, h * .62, .05), M.snowman, 0, yb + h * .69 + .014, 0, g); // qor (faqat qishda ko'rinadi)
+  });
+  // o'yinchoq sharlar
+  const cnt = [9, 8, 6, 5, 3];
+  TIERS.forEach(([yb, h, r], i) => {
+    for (let j = 0; j < cnt[i]; j++) {
+      const a = (j + nyR() * .6) / cnt[i] * Math.PI * 2 + i * .7, f = .1 + nyR() * .16, rr = r * (1 - f) + .05;
+      mesh(new SphG(.085 - i * .006, 14, 10), NYM.balls[(i * 2 + j) % 6], Math.cos(a) * rr, yb + f * h - .03, Math.sin(a) * rr, g);
+    }
+  });
+  // tepadagi yulduz
+  const st = new THREE.Group(); st.position.y = 3.4; st.userData.dynamic = true; g.add(st);
+  const sh = new THREE.Shape();
+  for (let k = 0; k < 10; k++) { const q = k % 2 ? .12 : .28, a = Math.PI / 2 + k * Math.PI / 5; if (k) sh.lineTo(Math.cos(a) * q, Math.sin(a) * q); else sh.moveTo(Math.cos(a) * q, Math.sin(a) * q); }
+  const sg = new THREE.ExtrudeGeometry(sh, { depth: .07, bevelEnabled: true, bevelThickness: .03, bevelSize: .025, bevelSegments: 2 }); sg.center();
+  mesh(sg, NYM.star, 0, 0, 0, st).userData.noShadow = true;
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: starGlowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  glow.scale.setScalar(1.6); st.add(glow);
+  // aylanib tushadigan chiroqlar
+  const pts = [], N = home ? 48 : 86;
+  for (let i = 0; i < N; i++) { const u = i / (N - 1), y = .58 + u * 2.55, a = u * Math.PI * 2 * 5.3, q = tierR(y) + .04; pts.push(new THREE.Vector3(Math.cos(a) * q, y, Math.sin(a) * q)); }
+  lightString(pts, g, .05, home ? .24 : .48, home);
+  // archa ostidagi bezak qutilar va haqiqiy sovg'alar uchun 6 ta joy
+  [[.7, .78, .3, .26, .28, 0], [2.4, .8, .36, .3, .3, 2], [4.1, .74, .28, .24, .26, 4]].forEach(([a, q, w, h, d, c]) => { const b = giftBox(w, h, d, NYM.wrap[c], g); b.position.set(Math.cos(a) * q, 0, Math.sin(a) * q); b.rotation.y = a; });
+  const slots = [];
+  for (let k = 0; k < 6; k++) {
+    const a = k / 6 * Math.PI * 2 + .35, m = sm('#ffffff', { roughness: .55 }), z = .3 + (k % 3) * .04;
+    const b = giftBox(z, z * .82, z * .9, m, g); b.position.set(Math.cos(a) * 1.42, 0, Math.sin(a) * 1.42); b.rotation.y = -a + (k % 2 ? .3 : -.2);
+    b.userData = { dynamic: true, mat: m }; b.visible = false; slots.push(b);
+  }
+  NY.slotSets.push(slots);
+  g.userData = { star: st, glow, slots };
+  return g;
+}
+function buildHat() { // qorbobolarga qizil qalpoq
+  const g = new THREE.Group();
+  const c = mesh(new ConeG(.13, .3, 16), NYM.red, .03, 1.24, 0, g); c.rotation.z = -.35;
+  const b = mesh(new TorG(.125, .035, 8, 20), M.white, 0, 1.11, 0, g); b.rotation.x = Math.PI / 2;
+  mesh(new SphG(.045, 10, 8), M.white, .085, 1.385, 0, g);
+  return g;
+}
+function nyHouse(house) { // uy: tomda qor, muzchalar, chiroqlar shodasi va eshikda archa gulchambari
+  const hg = new THREE.Group(); hg.userData.dynamic = true; house.add(hg); NY.house = hg;
+  const W = 2.4, D = 2, Hh = 1.7, half = W / 2 + .25, rise = 1.2, rw = Math.hypot(half, rise), ang = Math.atan2(rise, half);
+  for (const k of [-1, 1]) {
+    const nx = k * Math.sin(ang), nyv = Math.cos(ang);
+    const sn = mesh(new BoxG(rw * .96, .07, D + .38), M.snowman, k * half / 2 + nx * .105, Hh + rise / 2 + .03 + nyv * .105, 0, hg); sn.rotation.z = -k * ang;
+    for (let z = -1.1; z <= 1.11; z += .2) { const Lc = .07 + nyR() * .13, ic = mesh(new ConeG(.022, Lc, 6), M.ice, k * (half - .03), Hh - .05 - Lc / 2, z + (nyR() - .5) * .05, hg); ic.rotation.x = Math.PI; }
+  }
+  const pts = [], sag = (u, k) => -.045 * Math.sin(Math.PI * ((u * k) % 1));
+  for (const zf of [1, -1]) for (let i = 0; i <= 30; i++) { const u = i / 30, x = -half + u * 2 * half; pts.push(new THREE.Vector3(x, Hh + .03 + rise * (1 - Math.abs(x) / half) - .12 + sag(u, 6), zf * (D / 2 + .26))); }
+  for (const k of [-1, 1]) for (let i = 0; i <= 18; i++) { const u = i / 18; pts.push(new THREE.Vector3(k * (half - .14), Hh - .02 + sag(u, 4), -1.12 + u * 2.24)); }
+  lightString(pts, hg, .036, .3, false);
+  mesh(new TorG(.14, .045, 8, 24), NYM.fir, .55, .9, D / 2 + .12, hg);
+  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + .2; mesh(new SphG(.022, 8, 6), k % 2 ? NYM.red : M.gold, .55 + Math.cos(a) * .14, .9 + Math.sin(a) * .14, D / 2 + .17, hg); }
+  mesh(new BoxG(.12, .07, .03), NYM.red, .55, .74, D / 2 + .17, hg);
+  mergeGroup(hg);
+}
+NY.root = new THREE.Group(); planet.add(NY.root);
+if (NY.season) {
+  NY.archa = put(buildArcha(false), at(NYL[0], NYL[1]), NYL[2], -.03, NY.root); NY.archa.scale.setScalar(1.15);
+  for (const dx of [-.45, .45]) put(buildHat(), at(L.qorbobo[0], L.qorbobo[1], dx, 0), L.qorbobo[2] + dx * .4, -.03, NY.root);
+  nyHouse(dyn.house);
+  mergeGroup(NY.root);
+  NY.root.visible = NY.house.visible = NY.on;
+}
+
 // Statik bo'laklarni birlashtirish va soyalar
 mergeGroup(staticRoot);
 planet.traverse((o) => { if (o.isMesh && !o.userData.noShadow && o.material !== M.water) { o.castShadow = true; o.receiveShadow = true; } });
@@ -1976,6 +2138,7 @@ proxy('argimchoq', pAt(L.argimchoq[0], L.argimchoq[1], 1.3), 1.4);
 proxy('shar', pAt(L.shar[0], L.shar[1], 2.6), 1.8);
 proxy('oyin', pAt(L.oyin[0], L.oyin[1], 1.1), 1.7);
 proxy('gorka', COAST.stN.clone().multiplyScalar(R + 1.6), 1.5);
+if (NY.season) proxy('archa', pAt(NYL[0], NYL[1], 1.7), 1.7);
 const pickables = [ground, ...proxies];
 
 // Har bir joyga kamera qayerdan qarashi
@@ -1989,6 +2152,7 @@ setFocus('atirgul', L.atirgul[0] + 2, 10, 0, 21); setFocus('ekin', -34, 135, Mat
 setFocus('charx', L.charx[0], L.charx[1], L.charx[2], 27); setFocus('argimchoq', L.argimchoq[0], L.argimchoq[1], L.argimchoq[2], 19);
 setFocus('shar', L.shar[0], L.shar[1], L.shar[2], 23); setFocus('oyin', L.oyin[0], L.oyin[1], L.oyin[2], 20);
 PL.gorka.n = COAST.stN; PL.gorka.face = COAST.stFace; PL.gorka.dist = 22;
+if (NY.season) setFocus('archa', NYL[0], NYL[1], NYL[2], 18);
 
 // Avatar yurganda aylanib o'tadigan to'siqlar: [kenglik, uzunlik, radius (gradus)]
 const OBST = [];
@@ -1998,9 +2162,11 @@ const OBST = [];
   .forEach(([p, deg]) => OBST.push({ n: at(p[0], p[1]), deg }));
 L.trees.forEach(([, la, lo]) => OBST.push({ n: at(la, lo), deg: 4 }));
 OBST.push({ n: at(streamLat(-70), -70), deg: 5 }, { n: at(streamLat(110), 110), deg: 5.5 }, ...COAST.obst);
+if (NY.season) OBST.push({ n: at(NYL[0], NYL[1]), deg: 9 });
 // Joy bosilganda avatar uning qarshisida, shuncha gradus narida to'xtaydi
 const STAND = { uy: 11.5, kabutar: 13, pochta: 4, skameyka: 6.5, molbert: 5, chiroq: 4, masjid: 10, tulki: 5, kutubxona: 11, karusel: 11, kino: 11, yulduz: 9,
   charx: 13, argimchoq: 7.5, shar: 9, oyin: 10, gorka: 14 };
+STAND.archa = 11.5;
 
 // ---------- Yo'qdan paydo bo'lish (tiniqlik) uchun materiallar
 const revealMats = new Set();
@@ -2055,7 +2221,7 @@ function setSeason(s, instant) {
   if (instant) { M.ground.color.copy(tgt.ground); M.leaf.color.copy(tgt.leaf); M.leaf2.color.copy(tgt.leaf2); M.bush.color.copy(tgt.bush); }
   pMat.color.set(S.p.c); pMat.size = S.p.s;
   const winter = s === 'qish';
-  [M.snowman, M.carrot, M.coal, M.scarf].forEach((m) => { m.visible = winter; });
+  [M.snowman, M.carrot, M.coal, M.scarf, M.ice].forEach((m) => { m.visible = winter; });
   [M.f1, M.f2, M.f3, M.potFlower].forEach((m) => { m.visible = !winter; });
   document.querySelectorAll('#seasons button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === s)));
 }
@@ -2270,6 +2436,7 @@ function actsFor(id) {
   if (id === 'bog') A.push(['Daraxtlarni silkitish', () => { shakeT = 1.4; }]);
   if (id === 'tulki') A.push(['Tulkini erkalash', () => { hopT = 1; }]);
   if (id === 'chiroq') A.push([lampOn ? 'O‘chirish' : 'Yoqish', () => { lampOn = !lampOn; }]);
+  if (id === 'archa') { const n = nyUnopened(); A.push([n ? 'Sovg‘alar (' + n + ')' : 'Sovg‘alar', openNy], ['Mushak otish', nyFireMine], ['Kuy chalish', () => { nyJingle(); }]); }
   if (id === 'pochta' && NET.on) A.push([unreadL() ? 'Xatlarni ochish (' + unreadL() + ')' : 'Xatlarni ochish', () => openMail('in')], ['Xat yozish', () => openMail('new')]);
   return A;
 }
@@ -2281,7 +2448,7 @@ function updateAct() {
   }
 }
 function openPlace(id, fromTap) {
-  if (state !== 'play') return;
+  if (state !== 'play' || (id === 'archa' && !NY.on)) return;
   if (id === 'butun') { closeCard(); markChip('butun'); camTo(START.clone().normalize(), START.length(), () => { controls.autoRotate = !reduced; }); return; }
   if (id === 'men') { closeCard(); setFollow(); return; }
   if (id === 'sherik') { closeCard(); findMate(); return; }
@@ -2310,6 +2477,7 @@ const QHINT = { yuqori: 'Eng tiniq ko‘rinish: to‘liq aniqlik, nozik soyalar 
 function syncSet() {
   const pr = (sel, on) => setEl.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-pressed', String(on(b))));
   pr('[data-q]', (b) => b.dataset.q === qual); pr('[data-fx]', (b) => (b.dataset.fx === '1') === fxOn);
+  pr('[data-ny]', (b) => (b.dataset.ny === '1') === NY.on); $('#sNyRow').hidden = !NY.season;
   pr('[data-s]', (b) => b.dataset.s === season); pr('[data-n]', (b) => (b.dataset.n === '1') === nightT); pr('[data-snd]', (b) => (b.dataset.snd === '1') === soundOn);
   $('#sFxRow').hidden = qual !== 'yuqori'; $('#sQualHint').textContent = QHINT[qual];
 }
@@ -2320,6 +2488,7 @@ setEl.addEventListener('click', (e) => {
   else if (b.dataset.fx) { fxOn = b.dataset.fx === '1'; lsSet('sayyora-fx', fxOn); setupFX(); }
   else if (b.dataset.s) { if (b.dataset.s !== season) { setSeason(b.dataset.s); toast(SEASON_NAME[season] + ' keldi.'); } }
   else if (b.dataset.n) setNight(b.dataset.n === '1');
+  else if (b.dataset.ny) nySetOn(b.dataset.ny === '1');
   else if (b.dataset.snd) { soundOn = b.dataset.snd === '1'; soundOn ? ambientOn() : ambientOff(); }
   syncSet();
 });
@@ -2773,6 +2942,10 @@ function buildHome() {
     mesh(C(.18, .2, .04, 12), Hm.dark, rx - 2.8, .02, .9, G); mesh(C(.025, .025, 1.7, 6), Hm.dark, rx - 2.8, .87, .9, G); mesh(C(.16, .28, .34, 14), Hm.shadeRead, rx - 2.8, 1.8, .9, G);
     hit('floorlamp', rx - 2.8, 1.1, .9, .6, 2.1, .6);
     mesh(B(3.2, .02, 1.9), Hm.rug2, rx - .2, .01, .9, G);
+    if (NY.season) { // deraza yonida kichkina archa
+      const t = buildArcha(true); t.scale.setScalar(.6); t.position.set(rx + 2.72, 0, -1.05); G.add(t); mergeGroup(t); NY.inTree = t; t.visible = NY.on;
+      hit('archa', rx + 2.72, 1.1, -1.05, 1.4, 2.3, 1.4);
+    }
   }
 
   // --- Oshxona
@@ -3031,6 +3204,7 @@ const BLD = {
     rooms: [[90, 'O‘yinlar klubi', 'Avtomatlar, o‘yin stoli yoki javonni bosing: ikki kishilik o‘yinlar ochiladi.']],
     rects: [[88.3, 91.7, -2.6, -1.55], [87.15, 88.35, -.5, 1.4], [89.8, 91.1, -.1, 1.2], [89.08, 89.92, .15, .95], [90.98, 91.82, .15, .95], [92.75, 93.35, -1.85, -.35], [92.37, 93.13, .6, 2.1]] },
 };
+if (NY.season) BLD.uy.rects.push([2.05, 3.4, -1.72, -.38]);
 const IN = { bld: null, av: null, x: 0, z: 0, yaw: 0, phase: 0, walkK: 0, room: -1, sit: null, fw: false };
 // Ichkaridagi o'rindiqlar: [x, z, o'rindiq balandligi, qarash burchagi, mebel]
 const BSEAT = {
@@ -3141,6 +3315,7 @@ const ACT_TOAST = {
   popcorn: 'Popkorn tayyor! Ikki stakan.', poster: 'Bugungi kino afishasi.',
 };
 function homeAct(a) {
+  if (a === 'archa') { if (NY.on) openNy(); return; }
   if (SIT_ACT[a]) { const i = nearSeat(1e9, SIT_ACT[a]); if (i >= 0) sitIn(i); else toast('Bu joy band: unda sherigingiz o‘tiribdi.'); return; }
   if (ACT_TOAST[a]) { toast(ACT_TOAST[a]); return; }
   if (a === 'games') { openGames(); return; }
@@ -3574,7 +3749,7 @@ async function netStart() {
   NET.chatMore = true;
   NET.offs.push(D.onValue(pref('love'), (sn) => onLove(sn.val())));
   NET.offs.push(D.onValue(pref('cinema'), (sn) => onCinema(sn.val())));
-  NET.offs.push(D.onValue(D.ref(NET.db, '.info/serverTimeOffset'), (sn) => { YT.off = +sn.val() || 0; }));
+  NET.offs.push(D.onValue(D.ref(NET.db, '.info/serverTimeOffset'), (sn) => { YT.off = NY.off = +sn.val() || 0; }));
   // o'qilganlik: har kim sherigining qaysi xabarigacha o'qiganini yozib qo'yadi
   NET.offs.push(D.onValue(pref('chatRead/' + NET.uid), (sn) => { const v = +sn.val() || 0; if (v > NET.readMe) NET.readMe = v; countUnread(); }));
   D.onDisconnect(pref('typing/' + NET.uid)).remove();
@@ -3587,6 +3762,7 @@ async function netStart() {
   }));
   NET.offs.push(D.onValue(pref('books'), (sn) => { NET.books = listOf(sn.val()).filter((b) => typeof b.title === 'string' && typeof b.text === 'string'); }));
   NET.offs.push(D.onValue(pref('gameMeta'), (sn) => onRoom(sn.val())));
+  if (NY.season) nyListen();
   if (location.hash === '#chat') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { if (NET.on && state !== 'gate') openChat(); }, 900); }
   $('#bChat').hidden = false; syncBadge();
   return mine && mine.cfg && (mine.cfg.role === 'ayol' || mine.cfg.role === 'erkak') ? mine.cfg : null;
@@ -3613,7 +3789,7 @@ function netStop() {
   gDetach(); hideInvite(); GM.meta = null; GM.inv = '';
   NET.offs.forEach((f) => { try { f(); } catch (e) { /* bo'sh */ } }); NET.offs = [];
   try { NET.D.remove(pref('online/' + NET.uid)); } catch (e) { /* bo'sh */ }
-  stopTyping(); if (openSheet === chatEl) hideSheet(chatEl); hideImg(); loveFinish(); LOVE.ask = null; hideAsk(); ytClose(); YT.remote = null; hideYtAsk();
+  stopTyping(); if (openSheet === chatEl) hideSheet(chatEl); hideImg(); loveFinish(); LOVE.ask = null; hideAsk(); ytClose(); YT.remote = null; hideYtAsk(); NY.gifts = new Map(); nyGiftObjs();
   Object.assign(NET, { on: false, uid: null, mateUid: null, cfgMate: null, rem: null, mateOn: false, chat: [], unread: 0, letters: new Map(), arts: null, books: null, lastStr: '',
     readMe: 0, readMate: 0, mateTyping: false, pend: new Set(), imgs: new Map(), imgLoad: new Map() });
   syncGameChat();
@@ -4860,6 +5036,7 @@ function buildSpots() {
     { label: 'Kartoshka terish', n: off(L.yashik, -4.5), deg: 3.5, fn: () => toast('Bir savat kartoshka terdingiz. Uydagi oshxonada undan sho‘rva pishirsa bo‘ladi.') },
     { label: () => (NET.on && unreadL() ? 'Pochta qutisi: ' + unreadL() + ' ta yangi xat' : 'Pochta qutisini ochish'), n: standAt('pochta', 4), deg: 3, fn: () => (NET.on ? openMail(unreadL() ? 'in' : 'new') : toast('Xatlar sayt internetga chiqqanda ishlaydi.')) },
   ];
+  if (NY.season) SPOTS.push({ label: () => (nyUnopened() ? 'Archa ostida ' + nyUnopened() + ' ta sovg‘a' : 'Archa ostidagi sovg‘alar'), n: standAt('archa', 11.5), get deg() { return NY.on ? 4.5 : 0; }, fn: openNy });
 }
 function updPrompt() {
   let s = null;
@@ -4985,6 +5162,324 @@ function musicBox() {
   notes.forEach((m, i) => { const f = 440 * Math.pow(2, (m - 69) / 12), t = t0 + i * .27; tone(ctx, ctx.destination, f, t, 1.3, .09); tone(ctx, ctx.destination, f * 2.01, t, .9, .025); });
 }
 
+/* ---------------------------- Yangi yil: sanoq, mushaklar, sovg'alar, kuy ---------------------------- */
+// Vaqt server soatiga moslab olinadi: ikki telefonda ham yarim tun bir paytda keladi
+const nyNow = () => Date.now() + NY.off;
+function nyLeft(ms, words) {
+  const t = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(t / 86400), h = Math.floor(t / 3600) % 24, m = Math.floor(t / 60) % 60, sec = t % 60, p = (x) => String(x).padStart(2, '0');
+  if (words) return d ? d + ' kun ' + h + ' soat' : h ? h + ' soat ' + m + ' daqiqa' : m ? m + ' daqiqa' : sec + ' soniya';
+  return (d ? d + ' kun ' : '') + p(h) + ':' + p(m) + ':' + p(sec);
+}
+function nyUnopened() { let n = 0; if (NET.on) for (const g of NY.gifts.values()) if (g.from !== NET.uid && !g.open) n++; return n; }
+function nyCardText() {
+  const d = NY.target - nyNow(), n = nyUnopened();
+  return (d > 0 ? 'Yangi yilgacha ' + nyLeft(d, true) + ' qoldi. ' : NY.year + '-yil muborak bo‘lsin! ')
+    + (n ? 'Archa ostida sizga ' + n + ' ta sovg‘a turibdi. ' : '')
+    + (d > 0 ? 'Bir-biringizga sovg‘a va tilak qo‘ying: ular 1-yanvar, soat 00:00 da ochiladi.' : 'Sovg‘alarni ochsa bo‘ladi.')
+    + ' Mushak otsangiz, sherigingiz ham ko‘radi.';
+}
+function nySetOn(v) {
+  NY.on = !!v && NY.season; lsSet('sayyora-ny', !!v);
+  [NY.root, NY.house, NY.inTree].forEach((o) => { if (o) o.visible = NY.on; });
+  const c = placesEl.querySelector('[data-id="archa"]'); if (c) c.hidden = !NY.on;
+  if (!NY.on) { if (current === 'archa') closeCard(); FW.q.length = 0; nyBigHide(); NY.big = -1; }
+  nyClock();
+}
+
+// --- Sanoq va yarim tun
+const nyChip = $('#nyChip'), nyTxt = $('#nyTxt'), nyBig = $('#nyBig'), nyBigN = $('#nyBigN'), nyBigS = $('#nyBigS'), nyEl = $('#nyS'), nyBody = $('#nyBody');
+NY.cel = !!lsGet('sayyora-ny-cel-' + NY.year, false);
+function nyBigShow(n, sub, cel) {
+  nyBig.classList.toggle('cel', !!cel); nyBigS.textContent = sub || '';
+  if (nyBigN.textContent !== n) { nyBigN.textContent = n; nyBigN.classList.remove('pop'); void nyBigN.offsetWidth; nyBigN.classList.add('pop'); }
+  nyBig.classList.add('on');
+}
+function nyBigHide() { nyBig.classList.remove('on'); }
+const nyHeadTxt = (d) => (d > 0 ? 'Yangi yilgacha ' + nyLeft(d) + ' qoldi' : NY.year + '-yil muborak bo‘lsin!');
+function nyClock() {
+  if (!NY.season) return;
+  const d = NY.target - nyNow(), live = state === 'play' || state === 'home';
+  nyChip.hidden = !NY.on;
+  const txt = d > 0 ? 'Yangi yilgacha ' + nyLeft(d) : NY.year + '-yil muborak!';
+  if (txt !== NY.chipTxt) { NY.chipTxt = txt; nyTxt.textContent = txt; }
+  if (openSheet === nyEl) { if (NY.headReady !== d <= 0) renderNy(); else if (NY.headEl) NY.headEl.textContent = nyHeadTxt(d); }
+  if (!NY.on || !live) { if (NY.big >= 0 && NY.big <= 10) { nyBigHide(); NY.big = -1; } return; }
+  if (d > 0 && d <= 10000) { const k = Math.ceil(d / 1000); if (k !== NY.big) { NY.big = k; nyBigShow(String(k), k >= 9 ? 'Yangi yilgacha…' : ''); } }
+  else if (d <= 0 && d > -20 * 60e3 && !NY.cel) nyCelebrate();
+  else if (NY.big >= 0 && NY.big <= 10) { nyBigHide(); NY.big = -1; }
+  // har kuni sayyoraga birinchi kelganda kichkina salyut
+  if (state === 'play' && !NY.hi) {
+    NY.hi = true; const day = new Date(nyNow() + 5 * 3600e3).toISOString().slice(0, 10);
+    if (lsGet('sayyora-ny-hi', '') !== day) { lsSet('sayyora-ny-hi', day); setTimeout(() => { if (state === 'play' && NY.on) fwShow((Math.random() * 1e9) | 0, 3.2, .7, false); }, 2600); }
+  }
+}
+function nyCelebrate() {
+  NY.cel = true; NY.big = 100; lsSet('sayyora-ny-cel-' + NY.year, true);
+  nyBigShow(String(NY.year), 'Yangi yilingiz muborak!', true);
+  setTimeout(() => { if (NY.big === 100) { nyBigHide(); NY.big = -1; } }, 9000);
+  fwShow(NY.year * 7919, 42, .42, true);
+  if (state !== 'play') toast('Yangi yilingiz muborak! Mushaklarni ko‘rish uchun tashqariga chiqing.');
+  if (nyUnopened()) setTimeout(() => toast('Sovg‘alarni ochish vaqti keldi! Archa oldiga boring.'), 9500);
+  if (current === 'archa') { $('#cardP').textContent = nyCardText(); updateAct(); }
+}
+nyChip.addEventListener('click', () => { if (state === 'play') openPlace('archa'); else openNy(); });
+if (NY.season) {
+  if (!NY.on) { const c = placesEl.querySelector('[data-id="archa"]'); if (c) c.hidden = true; }
+  setInterval(nyClock, 250);
+}
+
+// --- Chiroqlar yonib-o'chishi (to'rt xil naqsh navbatma-navbat)
+function nyLights() {
+  const mode = Math.floor(T / 9) % 4, inHome = state === 'home', step = Math.floor(T * 7), sh = Math.floor(T * 2.5);
+  for (const s of NY.strings) {
+    if (s.home !== inHome) continue;
+    const arr = s.halo.geometry.attributes.color.array;
+    for (let i = 0; i < s.n; i++) {
+      let ci = i % 6, k;
+      if (mode === 0) k = .3 + .7 * (.5 + .5 * Math.sin(T * 2.6 + i * 2.399 + s.ph));
+      else if (mode === 1) k = (i + step) % 3 === 0 ? 1 : .15;
+      else if (mode === 2) k = .18 + .82 * Math.max(0, Math.sin(T * 3.2 - i * .33));
+      else { ci = (ci + sh) % 6; k = .95; }
+      const c = NY_COLS[ci]; nyC.copy(c).multiplyScalar(.3 + 1.5 * k); s.inst.setColorAt(i, nyC);
+      arr[i * 3] = c.r * k; arr[i * 3 + 1] = c.g * k; arr[i * 3 + 2] = c.b * k;
+    }
+    s.inst.instanceColor.needsUpdate = true; s.halo.geometry.attributes.color.needsUpdate = true;
+  }
+}
+function nyTick(dt) {
+  if (!NY.season) return;
+  fwTick(dt);
+  if (!NY.on) return;
+  nyLights();
+  const a = NY.archa && NY.archa.userData, b = NY.inTree && NY.inTree.userData, pulse = .8 + .2 * Math.sin(T * 2.2);
+  if (a) { a.star.rotation.y += dt * .7; a.glow.material.opacity = pulse * (.55 + .45 * nightK) * revealK; }
+  if (b && state === 'home') { b.star.rotation.y += dt * .7; b.glow.material.opacity = pulse * .7; }
+  for (const s of NY.strings) if (!s.home) s.halo.material.opacity = (.45 + .55 * nightK) * revealK;
+}
+
+// --- Mushaklar: raketa ko'tariladi, portlaydi, uchqunlar sayyora tomon tushib so'nadi
+const FW = { n: isTouch ? 900 : 1400, cur: 0, q: [], t: 0, alive: 0, loud: false, nb: null };
+['pos', 'col', 'vel', 'base'].forEach((k) => { FW[k] = new Float32Array(FW.n * 3); });
+FW.life = new Float32Array(FW.n); FW.max = new Float32Array(FW.n); FW.kind = new Uint8Array(FW.n); FW.ty = new Uint8Array(FW.n); FW.cc = new Uint8Array(FW.n);
+const fwGeo = new THREE.BufferGeometry();
+fwGeo.setAttribute('position', new THREE.BufferAttribute(FW.pos, 3)); fwGeo.setAttribute('color', new THREE.BufferAttribute(FW.col, 3));
+const fwPts = new THREE.Points(fwGeo, new THREE.PointsMaterial({ size: 7.5, sizeAttenuation: false, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+fwPts.frustumCulled = false; fwPts.visible = false; scene.add(fwPts);
+const FW_COLS = ['#ff4d6d', '#ffd166', '#7cff9b', '#5ab8ff', '#ff7ae0', '#b48cff', '#fff4e0', '#6ff7ff'].map((c) => new THREE.Color(c));
+const fA = new THREE.Vector3(), fB = new THREE.Vector3(), fF = new THREE.Vector3(), fRt = new THREE.Vector3(), fUp = new THREE.Vector3(), fZ = new THREE.Vector3();
+function fwSpawn(kind, p, v, life, c, k, ty) {
+  for (let q = 0; q < FW.n; q++) {
+    const i = (FW.cur + q) % FW.n; if (FW.kind[i]) continue;
+    FW.cur = (i + 1) % FW.n; const j = i * 3;
+    FW.kind[i] = kind; FW.ty[i] = ty || 0; FW.life[i] = FW.max[i] = life;
+    FW.pos[j] = p.x; FW.pos[j + 1] = p.y; FW.pos[j + 2] = p.z; FW.vel[j] = v.x; FW.vel[j + 1] = v.y; FW.vel[j + 2] = v.z;
+    FW.base[j] = c.r * k; FW.base[j + 1] = c.g * k; FW.base[j + 2] = c.b * k; FW.alive++; return i;
+  }
+  return -1;
+}
+function fwCam() { camera.updateMatrixWorld(); camera.getWorldDirection(fF); fRt.setFromMatrixColumn(camera.matrixWorld, 0).normalize(); fUp.setFromMatrixColumn(camera.matrixWorld, 1).normalize(); }
+// Raketa kamera ko'rib turgan osmonga, ekranning yuqori yarmiga qarab uchiriladi
+function fwLaunch(sp) {
+  fwCam();
+  const C = camera.position, th = Math.tan(22.5 * D2R);
+  fA.copy(fF).addScaledVector(fRt, sp.ox * th * camera.aspect * .8).addScaledVector(fUp, (.12 + sp.oy * .66) * th).normalize();
+  const Rb = R + 4 + sp.oy * 2.4, b = C.dot(fA), c = C.lengthSq() - Rb * Rb, disc = b * b - c;
+  let t = disc < 0 ? -b : c > 0 ? -b - Math.sqrt(disc) : -b + Math.sqrt(disc); // tashqaridan: yaqin kesishma, ichkaridan: uzoq
+  if (!(t > 3)) t = disc >= 0 ? -b + Math.sqrt(disc) : 12;
+  if (!(t > 3)) t = 12;
+  fB.copy(C).addScaledVector(fA, t);
+  if (fB.length() < R + 3) fB.setLength(R + 3.5);
+  fA.copy(fB).setLength(R + .15);
+  const i = fwSpawn(1, fA, fA, .95 + sp.oy * .35, FW_COLS[6], 1); if (i < 0) return;
+  const j = i * 3; FW.base[j] = fB.x; FW.base[j + 1] = fB.y; FW.base[j + 2] = fB.z; // raketa qayerda portlashi
+  FW.ty[i] = sp.ty; FW.cc[i] = sp.ca + 8 * sp.cb;
+  fwWhistle();
+}
+// Portlash turlari: 0 shar, 1 halqa, 2 oltin tol, 3 yurak, 4 ikki rangli
+function fwBurst(i) {
+  const j = i * 3; fB.set(FW.base[j], FW.base[j + 1], FW.base[j + 2]);
+  const ty = FW.ty[i], ca = FW_COLS[FW.cc[i] & 7], cb = FW_COLS[FW.cc[i] >> 3];
+  fwCam(); const K = ty === 3 ? (isTouch ? 70 : 90) : (isTouch ? 84 : 120), near = Math.min(1.1, Math.max(.45, fB.distanceTo(camera.position) / 14)), spd = (3 + Math.random() * .6) * near;
+  for (let k = 0; k < K; k++) {
+    let col = ca, life = 1.35 + Math.random() * .6, v = spd;
+    if (ty === 1) { const a = k / K * Math.PI * 2; fA.copy(fRt).multiplyScalar(Math.cos(a)).addScaledVector(fUp, Math.sin(a) * .55).addScaledVector(fF, Math.sin(a) * .45); col = k % 2 ? ca : cb; }
+    else if (ty === 3) { const t = k / K * Math.PI * 2, x = 16 * Math.pow(Math.sin(t), 3), y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t); fA.copy(fRt).multiplyScalar(x / 16).addScaledVector(fUp, y / 16); col = k % 3 ? FW_COLS[0] : FW_COLS[4]; v = 2.7 * near; }
+    else {
+      const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u); fA.set(s * Math.cos(a), u, s * Math.sin(a));
+      if (ty === 2) { col = FW_COLS[1]; life = 2.3 + Math.random() * .7; v = 2.4 * near; } else if (ty === 4) { col = k % 2 ? ca : cb; if (k % 3 === 0) v *= .5; }
+      v *= .85 + Math.random() * .3;
+    }
+    fA.multiplyScalar(v); fwSpawn(2, fB, fA, life, col, 2, ty);
+  }
+  fZ.set(0, 0, 0); for (let k = 0; k < 4; k++) fwSpawn(2, fB, fZ, .16, FW_COLS[6], 2.4, 9); // chaqnash
+  fwBoom();
+}
+function fwTick(dt) {
+  FW.t += dt;
+  while (FW.q.length && FW.q[0].at <= FW.t) { const sp = FW.q.shift(); if (state === 'play' && NY.on) fwLaunch(sp); }
+  fwPts.visible = state === 'play' && FW.alive > 0;
+  if (!FW.alive) return;
+  const P = FW.pos, V = FW.vel, B = FW.base, Cc = FW.col; FW.alive = 0;
+  for (let i = 0; i < FW.n; i++) {
+    const k = FW.kind[i]; if (!k) continue;
+    const j = i * 3; FW.life[i] -= dt;
+    if (FW.life[i] <= 0) { if (k === 1) fwBurst(i); FW.kind[i] = 0; Cc[j] = Cc[j + 1] = Cc[j + 2] = 0; continue; }
+    FW.alive++;
+    if (k === 1) { // raketa: boshlanish nuqtasi V da, portlash nuqtasi B da
+      const u = 1 - FW.life[i] / FW.max[i], e = 1 - (1 - u) * (1 - u);
+      P[j] = V[j] + (B[j] - V[j]) * e; P[j + 1] = V[j + 1] + (B[j + 1] - V[j + 1]) * e; P[j + 2] = V[j + 2] + (B[j + 2] - V[j + 2]) * e;
+      Cc[j] = 1.6; Cc[j + 1] = 1.2; Cc[j + 2] = .75;
+      if (Math.random() < .8) { fA.set(P[j], P[j + 1], P[j + 2]); fZ.set((Math.random() - .5) * .3, (Math.random() - .5) * .3, (Math.random() - .5) * .3); fwSpawn(3, fA, fZ, .4 + Math.random() * .2, FW_COLS[1], .7); }
+      continue;
+    }
+    const px = P[j], py = P[j + 1], pz = P[j + 2], L = Math.hypot(px, py, pz) || 1, ty = FW.ty[i];
+    const dr = Math.exp(-(k === 3 ? 2.6 : ty === 2 ? 1.5 : 1.2) * dt), gr = (k === 3 ? .5 : ty === 9 ? 0 : ty === 2 ? 1.9 : 1.15) * dt / L;
+    V[j] = V[j] * dr - px * gr; V[j + 1] = V[j + 1] * dr - py * gr; V[j + 2] = V[j + 2] * dr - pz * gr;
+    P[j] = px + V[j] * dt; P[j + 1] = py + V[j + 1] * dt; P[j + 2] = pz + V[j + 2] * dt;
+    const f = FW.life[i] / FW.max[i]; let b = f < .35 ? f / .35 : 1; b *= b;
+    if (k === 2 && ty !== 9 && f < .5 && Math.random() < .25) b *= 2; // so'nishdan oldin chirsillaydi
+    Cc[j] = B[j] * b; Cc[j + 1] = B[j + 1] * b; Cc[j + 2] = B[j + 2] * b;
+  }
+  fwGeo.attributes.position.needsUpdate = true; fwGeo.attributes.color.needsUpdate = true;
+}
+// Salyut dasturi: bir xil urug' (seed) ikki telefonda bir xil tartib beradi
+function fwShow(seed, dur, gap, loud) {
+  let s = (seed >>> 0) || 1; const r = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  FW.loud = !!loud || soundOn;
+  if (state === 'play' && camMode === 'orbit' && !fly && camera.position.length() < 26) camTo(camera.position.clone().normalize(), 30);
+  let t = .15, n = 0;
+  while (t < dur) {
+    const x = r(), ty = n === 2 || x < .14 ? 3 : x < .3 ? 1 : x < .45 ? 2 : x < .65 ? 4 : 0;
+    FW.q.push({ at: FW.t + t, ty, ca: (r() * 8) | 0, cb: (r() * 8) | 0, ox: r() * 2 - 1, oy: r() });
+    n++; t += gap * (.45 + r() * 1.1) * (dur > 20 && t > dur - 6 ? .35 : 1);
+  }
+  FW.q.sort((a, b) => a.at - b.at);
+}
+function fwBoom() {
+  if (!FW.loud) return; const ctx = audio(); if (!ctx) return;
+  if (!FW.nb) FW.nb = noiseBuf(ctx, false);
+  const t = ctx.currentTime, src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = FW.nb; f.type = 'lowpass'; f.frequency.setValueAtTime(1600, t); f.frequency.exponentialRampToValueAtTime(180, t + .7);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.4, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + 1.2);
+  src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t, Math.random() * 1.5, 1.3);
+  for (let k = 0; k < 8; k++) tone(ctx, ctx.destination, 2500 + Math.random() * 2500, t + .45 + Math.random() * .8, .04, .01);
+}
+function fwWhistle() { if (!FW.loud) return; const ctx = audio(); if (!ctx) return; tone(ctx, ctx.destination, 650 + Math.random() * 200, ctx.currentTime, .9, .014, 1500); }
+function nyFireMine() {
+  if (state !== 'play') return;
+  if (FW.t < NY.fwBusy) { toast('Mushaklar hali osmonda…'); return; }
+  const seed = (Math.random() * 1e9) | 0; NY.fwBusy = FW.t + 6;
+  fwShow(seed, 7, .5, true);
+  if (NET.on) NET.D.set(pref('ny/fw'), { by: NET.uid, seed, t: NET.D.serverTimestamp() }).catch(() => {});
+}
+function onNyFw(v) {
+  if (!v || v.by === NET.uid || typeof v.t !== 'number' || v.t === NY.lastFw) return;
+  NY.lastFw = v.t; if (!NY.on || nyNow() - v.t > 15000) return;
+  if (state === 'play') { fwShow(v.seed | 0, 7, .5, false); toast(mateName() + ' osmonga mushak otdi!'); }
+  else if (state === 'home') toast(mateName() + ' osmonga mushak otdi! Ko‘rish uchun tashqariga chiqing.');
+}
+
+// --- Sovg'alar: planet/ny/{yil}/gifts — 1-yanvar 00:00 gacha qulflangan
+let nyW = 0;
+function nyListen() {
+  const D = NET.D;
+  NET.offs.push(D.onValue(pref('ny/' + NY.year + '/gifts'), (sn) => onNyGifts(sn.val())));
+  NET.offs.push(D.onValue(pref('ny/fw'), (sn) => onNyFw(sn.val())));
+}
+function onNyGifts(v) {
+  const prev = NY.gifts; NY.gifts = new Map();
+  for (const [id, g] of Object.entries(v && typeof v === 'object' ? v : {})) {
+    if (!g || typeof g.text !== 'string' || typeof g.from !== 'string') continue;
+    NY.gifts.set(id, { id, from: g.from, text: g.text.slice(0, 1000), w: Math.max(0, Math.min(5, g.w | 0)), t: typeof g.t === 'number' ? g.t : nyNow(), open: typeof g.open === 'number' ? g.open : 0 });
+  }
+  const live = state === 'play' || state === 'home';
+  for (const g of NY.gifts.values()) {
+    const p = prev.get(g.id);
+    if (!p && g.from !== NET.uid && g.t > (NET.seen.nyg || 0)) {
+      seenSet('nyg', g.t);
+      if (live) { toast(mateName() + ' archa ostiga sizga sovg‘a qo‘ydi! ' + (nyNow() < NY.target ? 'U 1-yanvar, soat 00:00 da ochiladi.' : 'Uni hozir ochsangiz bo‘ladi.')); ping(); }
+      break;
+    }
+    if (p && !p.open && g.open && g.from === NET.uid && live) { toast(mateName() + ' sovg‘angizni ochdi!'); ping(); }
+  }
+  nyGiftObjs(); if (openSheet === nyEl) renderNy(); if (current === 'archa') updateAct();
+}
+function nyGiftObjs() {
+  const list = [...NY.gifts.values()].sort((a, b) => a.t - b.t).slice(0, 6);
+  for (const set of NY.slotSets) set.forEach((b, i) => { const g = list[i]; b.visible = !!g; if (g) b.userData.mat.color.set(NY_WRAP[g.w]); });
+}
+function openNy() { if (!NY.on) return; showSheet(nyEl); renderNy(); }
+function nyGiftCard(g, mine, ready) {
+  const c = el('div', 'gift' + (g.open ? ' opened' : '')), bx = el('i', 'gbox'), tx = el('div', 'gtx'); bx.style.background = NY_WRAP[g.w];
+  if (mine) {
+    tx.append(el('b', '', mateName() + 'ga'), el('small', '', g.open ? mateName() + ' sovg‘angizni ochdi.' : ready ? 'Hali ochilmadi.' : 'Archa ostida 1-yanvarni kutib turibdi.'), el('p', 'gmsg', g.text));
+    if (!g.open) { const rm = el('button', 'lnk', 'Olib qo‘yish'); rm.type = 'button'; rm.addEventListener('click', () => NET.D.remove(pref('ny/' + NY.year + '/gifts/' + g.id)).catch(() => toast('Olib bo‘lmadi: internetni tekshiring.'))); tx.append(rm); }
+  } else {
+    tx.append(el('b', '', mateName() + 'dan sovg‘a'));
+    if (g.open) tx.append(el('p', 'gmsg', g.text));
+    else if (!ready) tx.append(el('small', '', 'Sir! 1-yanvar, soat 00:00 da ochiladi.'));
+    else { const b = el('button', 'btn1', 'Ochish'); b.type = 'button'; b.addEventListener('click', () => nyOpenGift(g, b)); tx.append(el('small', '', 'Ochish vaqti keldi!'), b); }
+  }
+  c.append(bx, tx); return c;
+}
+function renderNy() {
+  nyBody.textContent = '';
+  const d = NY.target - nyNow(), ready = d <= 0;
+  NY.headEl = el('p', 'nyhead', nyHeadTxt(d)); NY.headReady = ready; nyBody.append(NY.headEl);
+  if (!NET.on) { nyBody.append(el('p', 'hint', 'Sovg‘alar internet orqali sherigingizga boradi: saytga o‘z login va parolingiz bilan kiring.')); return; }
+  const all = [...NY.gifts.values()].sort((a, b) => a.t - b.t), forMe = all.filter((g) => g.from !== NET.uid), mine = all.filter((g) => g.from === NET.uid);
+  nyBody.append(el('h3', '', 'Sizga atalgan sovg‘alar'));
+  if (!forMe.length) nyBody.append(el('p', 'hint', 'Hozircha yo‘q. ' + mateName() + ' sovg‘a qo‘ysa, shu yerda paydo bo‘ladi.'));
+  forMe.forEach((g) => nyBody.append(nyGiftCard(g, false, ready)));
+  nyBody.append(el('h3', '', 'Siz qo‘ygan sovg‘alar'));
+  if (!mine.length) nyBody.append(el('p', 'hint', 'Hali sovg‘a qo‘ymadingiz.'));
+  mine.forEach((g) => nyBody.append(nyGiftCard(g, true, ready)));
+  if (mine.length >= 3) { nyBody.append(el('p', 'hint', 'Har biringiz 3 tagacha sovg‘a qo‘ya olasiz.')); return; }
+  nyBody.append(el('h3', '', 'Sovg‘a qo‘yish'));
+  const ta = el('textarea', 'inp ny'); ta.maxLength = 1000; ta.placeholder = 'Yangi yil tilagim: …'; ta.setAttribute('aria-label', 'Tilak matni'); ta.value = NY.draft;
+  ta.addEventListener('input', () => { NY.draft = ta.value; });
+  const wr = el('div', 'wraps'), names = ['Qizil', 'Yashil', 'Ko‘k', 'Oltin', 'Binafsha', 'Pushti']; wr.setAttribute('role', 'group'); wr.setAttribute('aria-label', 'Qog‘oz rangi');
+  NY_WRAP.forEach((c, i) => {
+    const b = el('button'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', names[i]); b.setAttribute('aria-pressed', String(i === nyW));
+    b.addEventListener('click', () => { nyW = i; wr.querySelectorAll('button').forEach((x, k) => x.setAttribute('aria-pressed', String(k === i))); }); wr.append(b);
+  });
+  const msg = el('p', 'msg'), row = el('div', 'btnrow'), go = el('button', 'btn1', 'Archa ostiga qo‘yish'); go.type = 'button';
+  go.addEventListener('click', () => {
+    const text = ta.value.trim(); if (!text) { msg.textContent = 'Avval tilagingizni yozing.'; return; }
+    go.disabled = true;
+    NET.D.push(pref('ny/' + NY.year + '/gifts'), { from: NET.uid, text: text.slice(0, 1000), w: nyW, t: NET.D.serverTimestamp() })
+      .then(() => { NY.draft = ''; toast('Sovg‘a archa ostida! ' + mateName() + (NY.target - nyNow() > 0 ? ' uni 1-yanvar, soat 00:00 da ochadi.' : ' uni hozir ocha oladi.')); })
+      .catch(() => { go.disabled = false; msg.textContent = 'Sovg‘a qo‘yilmadi: internetni tekshiring.'; });
+  });
+  row.append(go);
+  nyBody.append(el('p', 'hint', 'Tilak, maktub yoki kichik sir yozing va qog‘oz rangini tanlang. ' + mateName() + (ready ? ' uni darhol ocha oladi.' : ' uni faqat 1-yanvar, soat 00:00 dan keyin (Toshkent vaqti) o‘qiy oladi.')), wr, ta, msg, row);
+}
+function nyOpenGift(g, btn) {
+  if (nyNow() < NY.target) { toast('Hali erta! Sovg‘a 1-yanvar, soat 00:00 da ochiladi.'); return; }
+  btn.disabled = true;
+  NET.D.update(pref('ny/' + NY.year + '/gifts/' + g.id), { open: NET.D.serverTimestamp() })
+    .then(() => { ping(); nyJingle(); })
+    .catch(() => { btn.disabled = false; toast('Ochilmadi: internetni tekshiring.'); });
+}
+
+// --- «Jingle Bells» kuyi (J. Pierpont, 1857; mualliflik muddati allaqachon tugagan) musiqa qutisi ovozida
+function nyJingle() {
+  const ctx = audio(); if (!ctx) return;
+  if (ctx.currentTime < (NY.songEnd || 0)) return;
+  const E = 76, G = 79, C = 72, D = 74, F = 77, q = .25;
+  const bar = [[E, 1], [E, 1], [E, 2], [E, 1], [E, 1], [E, 2], [E, 1], [G, 1], [C, 1.5], [D, .5], [E, 4]];
+  const mel = bar.concat([[F, 1], [F, 1], [F, 1.5], [F, .5], [F, 1], [E, 1], [E, 1], [E, .5], [E, .5], [E, 1], [D, 1], [D, 1], [E, 1], [D, 2], [G, 2]],
+    bar, [[F, 1], [F, 1], [F, 1.5], [F, .5], [F, 1], [E, 1], [E, 1], [E, .5], [E, .5], [G, 1], [G, 1], [F, 1], [D, 1], [C, 4]]);
+  const t0 = ctx.currentTime + .05; let t = t0;
+  for (const [m, b] of mel) {
+    const f = 440 * Math.pow(2, (m - 69) / 12);
+    tone(ctx, ctx.destination, f, t, Math.max(.45, b * q * 1.6), .085); tone(ctx, ctx.destination, f * 2.01, t, .55, .022);
+    t += b * q;
+  }
+  for (let x = t0; x < t; x += q) for (let k = 0; k < 3; k++) tone(ctx, ctx.destination, 5200 + Math.random() * 1800, x + k * .018, .06, .005); // qo'ng'iroqchalar
+  NY.songEnd = t;
+}
+
 /* ---------------------------- Animatsiya ---------------------------- */
 const clock = new THREE.Clock();
 let T = 0, nextShoot = 1.5;
@@ -5005,6 +5500,8 @@ function frameInner() {
   applyLight(skyK);
   starsB.material.opacity = (.3 + .7 * skyK) * (.8 + .2 * Math.sin(T * 2.3));
   starsRoot.rotation.y += dt * (.004 + (intro ? .03 * Math.sin(Math.PI * Math.min(1, intro.t / intro.dur)) : 0));
+
+  nyTick(dt);
 
   // fasl ranglari asta almashadi
   const f = 1 - Math.exp(-dt * 3);

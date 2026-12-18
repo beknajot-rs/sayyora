@@ -51,3 +51,12 @@ O‘yinlar klubida «Sherigim bilan (onlayn)» tanlanadi va o‘yin bosiladi. Sh
 - Token faqat shu qurilmada saqlanadi (1 soat), serverga yozilmaydi
 - iPhone’dagi o‘rnatilgan ilovada Google sahifasiga o‘tib, qaytib keladi; boshqa joylarda kichik oyna ochiladi
 - Ilova Google’da «sinov» holatida: kirishi mumkin bo‘lgan Gmail’lar Google Cloud → Google Auth Platform → Audience → Test users ro‘yxatiga qo‘shiladi
+
+## Yangi yil (har yili 1-dekabrdan 14-yanvargacha o‘zi chiqadi)
+
+- Uy oldida katta archa: rangli chiroqlar yonib-o‘chadi, o‘yinchoqlar, tepasida nur sochuvchi yulduz, ostida sovg‘alar
+- Uy tomida qor, muzchalar, chiroqlar shodasi va eshikda archa gulchambari; qorbobolarda qizil qalpoq; uy ichida, deraza yonida kichkina archa
+- Chap tepada yangi yilgacha qolgan vaqt (Toshkent vaqti). Oxirgi 10 soniya katta raqamlar bilan sanaladi, yarim tunda «Yangi yilingiz muborak!» va katta salyut
+- Archa → «Sovg‘alar»: bir-biringizga tilak yozib, archa ostiga qo‘yasiz (har biringiz 3 tagacha). Sovg‘a faqat 1-yanvar, 00:00 dan keyin ochiladi
+- Archa → «Mushak otish»: osmonga salyut (yurakli mushaklar ham bor), sherigingizda ham bir vaqtda ko‘rinadi; «Kuy chalish» — Jingle Bells
+- Sozlamalar → «Yangi yil bezaklari» orqali o‘chirib qo‘ysa bo‘ladi
