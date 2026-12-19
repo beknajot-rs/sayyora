@@ -5497,7 +5497,7 @@ function nyJingle() {
 
 /* ---------------------------- Erkalab urish (faqat qiz bola): yostiq, tapochka yoki o'yinchoq bolg'a ----------------------------
    Multfilmdagidek hazil: qiz yugurib keladi, qo'lini ko'taradi va «Puf!» — yigit yassilanadi, boshida yulduzchalar aylanadi.
-   Yigit «Uzr so'rash» tugmasi bilan tiz cho'kib kechirim so'raydi. Ikkala telefonda bir xil ko'rinadi (planet/bonk). */
+   Yigit «Uzr so'rash» tugmasi bilan kechirim so'raydi. Ikkala telefonda bir xil ko'rinadi (planet/bonk). */
 const BK = {
   yostiq: { dur: 2.9, hit: .82, gap: .066, up: -3.5, end: -2.2, txt: 'PUF!', sq: .3, ban: 'sizni yostiq bilan urdi' },
   tapochka: { dur: 3.2, hit: .95, gap: 0, up: -3.75, end: -1.5, txt: 'SHAP!', sq: .24, ban: 'sizga tapochka otdi' },
@@ -5782,10 +5782,10 @@ function bonkPose(av, from) {
   const W = av.hip < .4, z0 = W ? .3 : .16, t = BONK.t, kind = BONK.kind, b = bkBase();
   if (kind === 'uzr') {
     const D = BK.uzr.dur, k = sstep(0, .45, t) * (1 - sstep(D - .5, D, t));
-    if (from) { // tiz cho'kadi, qo'llarini yig'ib kechirim so'raydi, ko'zlari mo'ltillaydi
-      av.legs[0].rotation.x = -1.45 * k; av.legs[1].rotation.x = .3 * k; bkLift(av, -.2 * k);
-      av.group.rotateX(.16 * k + Math.sin(T * 3) * .03 * k);
-      av.arms.forEach((a, i) => { a.rotation.x = -1.25 * k; a.rotation.z = (i ? 1 : -1) * (z0 * (1 - k) - .32 * k); });
+    if (from) { // tik turgancha qo'llarini oldida yig'ib, ozgina egilib uzr so'raydi, ko'zlari mo'ltillaydi
+      const nod = sstep(.35, .7, t) * (1 - sstep(1.2, 1.55, t));
+      av.group.rotateX((.1 + .14 * nod) * k + Math.sin(T * 3) * .02 * k);
+      av.arms.forEach((a, i) => { a.rotation.x = -1.0 * k; a.rotation.z = (i ? 1 : -1) * (z0 * (1 - k) - .3 * k); });
       if (k > .5) for (const e of av.eyes) e.scale.y = 1.3;
     } else { // avval qo'l qovushtirib arazlaydi, keyin kechiradi va sakraydi
       const cr = sstep(.2, .6, t) * (1 - sstep(1.75, 2.05, t));
@@ -5828,7 +5828,7 @@ function bonkTick(dt) {
   if (state !== BONK.place) { bonkEnd(); return; }
   const K = BK[BONK.kind], prev = BONK.t; BONK.t += dt; const t = BONK.t, at = (x) => prev < x && t >= x;
   if (BONK.kind === 'uzr') {
-    if (at(.9)) { spawnHeart(); if (!BONK.iHit) toast(mateName() + ' tiz cho‘kib uzr so‘radi 🥺'); }
+    if (at(.9)) { spawnHeart(); if (!BONK.iHit) toast(mateName() + ' uzr so‘radi 🥺'); }
     if (t > .9 && t < 3.3 && Math.floor(prev / .4) !== Math.floor(t / .4)) spawnHeart();
     if (at(2.05)) { for (let i = 0; i < 3; i++) spawnHeart(); bkHappySnd(); if (BONK.iHit) toast(mateName() + ' kechirdi 💕'); }
     if (t >= K.dur) bonkEnd();
