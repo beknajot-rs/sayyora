@@ -285,6 +285,9 @@ body.watching .home .htop>*{pointer-events:none}
 .lovegrid i{font-style:normal;font-size:28px;line-height:1}
 .lovegrid b{display:block;font-size:16px}
 .lovegrid small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.lovegrid i svg{display:block;width:30px;height:30px}
+.bonkbox{display:flex;flex-direction:column;gap:10px}
+.bonkbox h3{margin:10px 0 0;font:700 16px/1.3 Comfortaa,sans-serif;color:#ffd9e2}
 .fade{position:fixed;inset:0;z-index:6;background:#0b0a1f;opacity:0;pointer-events:none;transition:opacity .25s}
 .fade.on{opacity:1}
 .home{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .4s}
@@ -379,6 +382,7 @@ textarea.inp{min-height:180px;resize:vertical;line-height:1.5;font-family:inheri
 </div>
 <div class="invite ask" id="ytAsk" role="alertdialog" aria-labelledby="ytAskT" aria-hidden="true"><p id="ytAskT"></p><div><button type="button" class="yes" id="ytAskYes">Ko‘rish</button><button type="button" class="no" id="ytAskNo">Keyinroq</button></div></div>
 <div class="invite ask" id="ask" role="alertdialog" aria-labelledby="askT" aria-hidden="true"><p id="askT"></p><div><button type="button" class="yes" id="askYes">Roziman</button><button type="button" class="no" id="askNo">Hozir emas</button></div></div>
+<div class="invite ask" id="bonkBan" role="alertdialog" aria-labelledby="bonkT" aria-hidden="true"><p id="bonkT"></p><div><button type="button" class="yes" id="bonkSorry">Uzr so‘rash</button><button type="button" class="no" id="bonkOk">Mayli</button></div></div>
 <button type="button" class="peek" id="peek" hidden><b id="peekN"></b><span id="peekT"></span></button>
 <div class="invite" id="invite" role="alertdialog" aria-labelledby="invT" aria-hidden="true"><p id="invT"></p><div><button type="button" class="yes" id="invYes">O‘ynash</button><button type="button" class="no" id="invNo">Keyinroq</button></div></div>
 <div class="fade" id="fade"></div>
@@ -502,6 +506,13 @@ body.inside .pad{bottom:calc(env(safe-area-inset-bottom) + 52px)}
       <button type="button" data-love="hug"><i aria-hidden="true">🤗</i><span><b>Quchoqlashish</b><small>Mahkam quchoqlab olasiz</small></span></button>
       <button type="button" data-love="kiss"><i aria-hidden="true">😘</i><span><b>O‘pish</b><small>Kichkina bo‘sa</small></span></button>
       <p class="hint">Sherigingizga so‘rov boradi. U «Roziman» desa, boshlanadi.</p>
+      <div class="bonkbox" id="bonkBox" hidden>
+        <h3>Erkalab urish</h3>
+        <button type="button" data-bonk="yostiq"><i aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="8" width="24" height="16" rx="6" fill="#ffc4d6"/><circle cx="5" cy="9" r="2" fill="#fff"/><circle cx="27" cy="9" r="2" fill="#fff"/><circle cx="5" cy="23" r="2" fill="#fff"/><circle cx="27" cy="23" r="2" fill="#fff"/><path d="M16 20.5s-4.2-2.5-4.2-5a2.2 2.2 0 0 1 4.2-.9 2.2 2.2 0 0 1 4.2.9c0 2.5-4.2 5-4.2 5z" fill="#ff5d8f"/></svg></i><span><b>Yostiq bilan</b><small>Puf! Patlar uchib ketadi</small></span></button>
+        <button type="button" data-bonk="tapochka"><i aria-hidden="true"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="17" rx="7.5" ry="12.5" fill="#d94f7a"/><path d="M9 14a7 7 0 0 1 14 0v3H9z" fill="#ffc4d6"/><circle cx="16" cy="9.5" r="2.8" fill="#fff"/></svg></i><span><b>Tapochka otish</b><small>Nishonga tegib, bumerangdek qaytib keladi</small></span></button>
+        <button type="button" data-bonk="bolga"><i aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="14.3" y="12" width="3.4" height="17" rx="1.7" fill="#ffd166"/><rect x="6.5" y="4" width="19" height="10" rx="5" fill="#ff4d6d"/><rect x="4" y="4.8" width="3.8" height="8.4" rx="1.7" fill="#ffd166"/><rect x="24.2" y="4.8" width="3.8" height="8.4" rx="1.7" fill="#ffd166"/></svg></i><span><b>O‘yinchoq bolg‘a</b><small>Taq! Boshida yulduzchalar aylanadi</small></span></button>
+        <p class="hint">So‘ramasdan, kutilmaganda — faqat hazil. Sherigingiz «Uzr so‘rash» bilan javob bera oladi.</p>
+      </div>
     </div>
   </div>
 </div>
@@ -3357,8 +3368,10 @@ function inStep(dt, mv) {
 }
 function updHome(dt, mv) {
   if (LOVE.cur) mv = loveInMe(dt, mv);
+  if (BONK.cur) { mv = null; bonkInMe(dt); }
   inStep(dt, mv); updMateIn(dt);
   if (LOVE.cur) { lovePoseAv(IN.av, true); lovePoseAv(IN.mav, false); }
+  if (BONK.cur) { bonkPose(IN.av, BONK.iHit); bonkPose(IN.mav, !BONK.iHit); }
   H.camX += (camClamp(IN.x) - H.camX) * Math.min(1, dt * 4);
   const cine = IN.bld === 'kino' && (YT.open || IN.sit != null);
   if (cine) {
@@ -3748,6 +3761,7 @@ async function netStart() {
   NET.offs.push(D.onChildChanged(cq, (sn) => onChatChg(sn.key, sn.val())));
   NET.chatMore = true;
   NET.offs.push(D.onValue(pref('love'), (sn) => onLove(sn.val())));
+  NET.offs.push(D.onValue(pref('bonk'), (sn) => onBonk(sn.val())));
   NET.offs.push(D.onValue(pref('cinema'), (sn) => onCinema(sn.val())));
   NET.offs.push(D.onValue(D.ref(NET.db, '.info/serverTimeOffset'), (sn) => { YT.off = NY.off = +sn.val() || 0; }));
   // o'qilganlik: har kim sherigining qaysi xabarigacha o'qiganini yozib qo'yadi
@@ -3932,7 +3946,7 @@ function updMateIn(dt) {
   m.x += (R0.i[0] - m.x) * k; m.z += (R0.i[1] - m.z) * k; let d = R0.i[2] - m.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); m.yaw += d * k;
   const ms = (BSEAT[IN.bld] || [])[R0.i[4]];
   if (ms) { poseSeat(A, ms); m.x = ms[0]; m.z = ms[1]; blinkAv(A, dt); return; }
-  loveInMate(m, dt);
+  loveInMate(m, dt); bonkInMate(m, dt);
   const walking = R0.i[3] === 1; if (walking) m.phase += dt * 9; m.walkK += ((walking ? 1 : 0) - m.walkK) * Math.min(1, dt * 8);
   const sw = Math.sin(m.phase) * .55 * m.walkK; A.legs.forEach((l, i) => { l.rotation.x = i ? -sw : sw; }); A.arms.forEach((r, i) => { r.rotation.x = i ? sw : -sw; });
   A.group.position.set(m.x, Math.abs(Math.sin(m.phase)) * .05 * m.walkK, m.z); A.group.rotation.set(0, m.yaw, 0); blinkAv(A, dt);
@@ -4001,9 +4015,10 @@ $('#askNo').addEventListener('click', () => { const v = LOVE.v; hideAsk(); if (v
 bLove.addEventListener('click', () => {
   if (LOVE.cur) { loveStop(); return; }
   if (LOVE.ask) { loveCancelAsk(); toast('So‘rov bekor qilindi.'); return; }
+  $('#bonkBox').hidden = !(me.cfg && me.cfg.role === 'ayol');
   showSheet(loveEl);
 });
-loveEl.addEventListener('click', (e) => { const b = e.target.closest('[data-love]'); if (b) loveAsk(b.dataset.love); });
+loveEl.addEventListener('click', (e) => { const b = e.target.closest('[data-love]'); if (b) loveAsk(b.dataset.love); const k = e.target.closest('[data-bonk]'); if (k) bonkGo(k.dataset.bonk); });
 function loveBegin(v) {
   if (!loveNear()) { if (v.from === NET.uid) toast('Bir-biringizdan uzoqlashib ketdingiz. Yaqinroq keling.'); NET.D.update(pref('love'), { st: 'end', by: NET.uid }).catch(() => {}); return; }
   if (me.sitting) standUp(); if (IN.sit != null) standIn();
@@ -5480,6 +5495,369 @@ function nyJingle() {
   NY.songEnd = t;
 }
 
+/* ---------------------------- Erkalab urish (faqat qiz bola): yostiq, tapochka yoki o'yinchoq bolg'a ----------------------------
+   Multfilmdagidek hazil: qiz yugurib keladi, qo'lini ko'taradi va «Puf!» — yigit yassilanadi, boshida yulduzchalar aylanadi.
+   Yigit «Uzr so'rash» tugmasi bilan tiz cho'kib kechirim so'raydi. Ikkala telefonda bir xil ko'rinadi (planet/bonk). */
+const BK = {
+  yostiq: { dur: 2.9, hit: .82, gap: .066, up: -3.5, end: -2.2, txt: 'PUF!', sq: .3, ban: 'sizni yostiq bilan urdi' },
+  tapochka: { dur: 3.2, hit: .95, gap: 0, up: -3.75, end: -1.5, txt: 'SHAP!', sq: .24, ban: 'sizga tapochka otdi' },
+  bolga: { dur: 3.1, hit: .8, gap: .078, up: -3.55, end: -2.25, txt: 'TAQ!', sq: .46, ban: 'sizni o‘yinchoq bolg‘a bilan urdi' },
+  uzr: { dur: 3.8 },
+};
+const BONK = { cur: null, kind: '', t: 0, iHit: false, place: '', dir: null, gap: 0, dx: 0, dz: 1, gapU: 0, dashMe: false, last: '', prevDist: 0,
+  weapon: null, flyFrom: new THREE.Vector3(), shake: 0, nb: null, banId: '' };
+const bkV1 = new THREE.Vector3(), bkV2 = new THREE.Vector3(), bkV3 = new THREE.Vector3();
+const sstep = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+const bkBase = () => (state === 'home' ? 1 : .9);
+const bkAv = (from) => (state === 'home' ? (from === BONK.iHit ? IN.av : IN.mav) : (from === BONK.iHit ? me.av : mate.av)); // from: urgan (uzr so'ragan) odam
+const bkHeadY = (av) => (av.hip < .4 ? 1.22 : 1.3);
+const bkUp = (av, out) => (state === 'home' ? out.set(0, 1, 0) : out.copy(av.group.position).normalize());
+
+// --- Qurollar (o'yinchoq, yumshoq): qo'l uchidan pastga (-y) cho'zilgan holda yasaladi
+const BW = {};
+function bonkWeapon(kind) {
+  if (BW[kind]) return BW[kind];
+  const g = new THREE.Group();
+  if (kind === 'yostiq') {
+    const pm = sm('#ffc4d6', { roughness: .9 }), wm = sm('#ffffff', { roughness: .8 }), hm = sm('#ff5d8f', { roughness: .55 });
+    mesh(new RoundedBoxGeometry(.64, .42, .17, 4, .08), pm, 0, -.2, 0, g);
+    for (const x of [-.31, .31]) for (const y of [-.01, -.39]) mesh(new SphG(.035, 10, 8), wm, x, y, 0, g);
+    const hs = new THREE.Shape(); hs.moveTo(0, -.07); hs.bezierCurveTo(-.11, .0, -.06, .085, 0, .035); hs.bezierCurveTo(.06, .085, .11, 0, 0, -.07);
+    const hg = new THREE.ExtrudeGeometry(hs, { depth: .02, bevelEnabled: false }); hg.translate(0, 0, -.01);
+    for (const z of [-.088, .088]) mesh(hg, hm, 0, -.2, z, g);
+  } else if (kind === 'tapochka') {
+    const sole = sm('#d94f7a', { roughness: .7 }), up = sm('#ffc4d6', { roughness: .95 }), pom = sm('#ffffff', { roughness: .95 });
+    mesh(new RoundedBoxGeometry(.13, .34, .045, 3, .02), sole, 0, -.15, 0, g);
+    const u = mesh(new SphG(.075, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), up, 0, -.24, .02, g); u.scale.set(1, 1.5, .8); u.rotation.x = Math.PI / 2;
+    mesh(new SphG(.036, 10, 8), pom, 0, -.27, .085, g);
+  } else {
+    const yel = sm('#ffd166', { roughness: .5 }), red = sm('#ff4d6d', { roughness: .45 });
+    mesh(new CylG(.026, .03, .56, 12), yel, 0, -.26, 0, g);
+    const h = mesh(new CylG(.11, .11, .3, 22), red, 0, -.6, 0, g); h.rotation.x = Math.PI / 2;
+    for (const z of [-.165, .165]) { const c = mesh(new CylG(.118, .118, .04, 22), yel, 0, -.6, z, g); c.rotation.x = Math.PI / 2; }
+  }
+  g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  BW[kind] = g; return g;
+}
+function bkHold(av, w) { // qurolni o'ng qo'lga beramiz (yostiqni ikki qo'l orasiga)
+  const a = av.arms[0]; a.add(w); w.scale.setScalar(1); w.quaternion.identity();
+  w.position.set(BONK.kind === 'yostiq' ? -a.position.x : 0, -.44, .02);
+}
+
+// --- Effektlar: yulduzchalar, «PUF!» yozuvi, «!» belgisi, patlar
+const bkStarTex = canvasTex(64, 64, (x) => {
+  x.clearRect(0, 0, 64, 64); x.beginPath();
+  for (let k = 0; k < 10; k++) { const r = k % 2 ? 12 : 28, a = -Math.PI / 2 + k * Math.PI / 5; x.lineTo(32 + Math.cos(a) * r, 33 + Math.sin(a) * r); }
+  x.closePath(); x.fillStyle = '#ffe14d'; x.fill(); x.lineWidth = 4; x.strokeStyle = '#ff9f1c'; x.lineJoin = 'round'; x.stroke();
+  x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.ellipse(26, 26, 4, 2.6, -.6, 0, Math.PI * 2); x.fill();
+});
+const bkFeatherTex = canvasTex(32, 64, (x) => {
+  x.clearRect(0, 0, 32, 64); x.fillStyle = '#ffffff'; x.beginPath(); x.ellipse(16, 30, 10, 26, .25, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = 'rgba(200,190,210,.9)'; x.lineWidth = 2; x.beginPath(); x.moveTo(10, 58); x.quadraticCurveTo(15, 30, 22, 6); x.stroke();
+});
+const BKT = {};
+function bkComicTex(txt) {
+  if (BKT[txt]) return BKT[txt];
+  BKT[txt] = canvasTex(256, 160, (x) => {
+    x.clearRect(0, 0, 256, 160); x.beginPath();
+    for (let k = 0; k < 28; k++) { const o = k % 2 ? .74 : 1, a = k / 28 * Math.PI * 2; x.lineTo(128 + Math.cos(a) * 118 * o, 80 + Math.sin(a) * 72 * o); }
+    x.closePath(); x.fillStyle = '#ffe14d'; x.fill(); x.lineWidth = 7; x.lineJoin = 'round'; x.strokeStyle = '#ff3b5c'; x.stroke();
+    x.font = '900 ' + (txt.length > 2 ? 54 : 76) + 'px Nunito, Arial Black, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.lineWidth = 10; x.strokeStyle = '#ffffff'; x.strokeText(txt, 128, 84); x.fillStyle = '#ff3b5c'; x.fillText(txt, 128, 84);
+  });
+  return BKT[txt];
+}
+const BFX = {};
+function bkPool() {
+  const key = state === 'home' ? 'h' : 'w'; if (BFX[key]) return BFX[key];
+  const par = key === 'h' ? homeScene : planet;
+  const mk = (map) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; s.renderOrder = 5; par.add(s); return s; };
+  BFX[key] = { stars: [0, 1, 2, 3].map(() => mk(bkStarTex)), comic: mk(bkComicTex('PUF!')), ex: mk(bkComicTex('!')),
+    feathers: Array.from({ length: 16 }, () => ({ sp: mk(bkFeatherTex), v: new THREE.Vector3(), life: 0, max: 1, ph: 0 })) };
+  return BFX[key];
+}
+function bkFxHide() { for (const P of Object.values(BFX)) { [...P.stars, P.comic, P.ex].forEach((s) => { s.visible = false; }); P.feathers.forEach((f) => { f.life = 0; f.sp.visible = false; }); } }
+function bkHeadW(av, out, y, r, a) { av.group.updateMatrixWorld(true); return av.group.localToWorld(out.set(Math.cos(a || 0) * (r || 0), bkHeadY(av) + (y || 0), Math.sin(a || 0) * (r || 0))); }
+function bkFxTick(dt) {
+  if (BONK.shake > 0) { // urilganda ekran biroz silkinadi
+    const c = state === 'home' ? homeCam : camera, a = .07 * BONK.shake / .35;
+    c.position.x += (Math.random() - .5) * a; c.position.y += (Math.random() - .5) * a; c.position.z += (Math.random() - .5) * a; BONK.shake -= dt;
+  }
+  for (const P of Object.values(BFX)) for (const f of P.feathers) { // patlar sekin aylanib tushadi
+    if (f.life <= 0) continue;
+    f.life -= dt; if (f.life <= 0) { f.sp.visible = false; continue; }
+    f.v.multiplyScalar(Math.exp(-2.2 * dt)); f.sp.position.addScaledVector(f.v, dt).addScaledVector(f.up, -.22 * dt);
+    f.sp.position.addScaledVector(f.side, Math.sin(T * 4 + f.ph) * .12 * dt);
+    f.sp.material.rotation = Math.sin(T * 3 + f.ph) * .9; f.sp.material.opacity = Math.min(1, f.life * 2, (f.max - f.life) * 8);
+  }
+  if (!BONK.cur || BONK.kind === 'uzr') return;
+  const K = BK[BONK.kind], t = BONK.t, u = t - K.hit, vic = bkAv(false), P = bkPool(), sz = state === 'home' ? 1.12 : 1;
+  if (!vic) return;
+  // «!» — yigit oxirgi soniyada sezib qoladi
+  const exOn = u > -.42 && u < .06; P.ex.visible = exOn;
+  if (exOn) { bkHeadW(vic, P.ex.position, .62); const k = Math.min(1, (u + .42) / .12); P.ex.scale.set(.42 * k * sz, .26 * k * sz, 1); P.ex.material.opacity = 1; }
+  // «PUF!» yozuvi
+  const cOn = u >= 0 && u < 1; P.comic.visible = cOn;
+  if (cOn) {
+    const c = state === 'home' ? homeCam : camera;
+    bkHeadW(vic, P.comic.position, .62); bkV1.copy(c.position).sub(P.comic.position).normalize(); P.comic.position.addScaledVector(bkV1, .3);
+    const k = Math.min(1, u / .08) * (1.25 - .25 * Math.min(1, u / .25)); P.comic.scale.set(.92 * k * sz, .58 * k * sz, 1); P.comic.material.opacity = Math.min(1, (1 - u) / .3);
+  }
+  // boshida aylanuvchi yulduzchalar
+  const sOn = u > .12 && t < K.dur - .15;
+  P.stars.forEach((s, i) => {
+    s.visible = sOn; if (!sOn) return;
+    bkHeadW(vic, s.position, .36, .36, T * 5.5 + i * Math.PI / 2);
+    const k = Math.min(1, (u - .12) / .2, (K.dur - .15 - t) / .3); s.scale.setScalar(.18 * k * sz); s.material.opacity = k;
+  });
+  // tapochka uchib boradi va bumerangdek qaytadi
+  const w = BONK.weapon;
+  if (BONK.kind === 'tapochka' && w && BONK.fly) {
+    const atk = bkAv(true), out = BONK.fly === 1, a0 = out ? K.hit - .32 : K.hit, len = out ? .32 : .45, k = Math.min(1, (t - a0) / len);
+    bkHeadW(vic, bkV2, .12);
+    atk.arms[0].updateMatrixWorld(true); atk.arms[0].localToWorld(bkV3.set(0, -.44, .02));
+    const from = out ? BONK.flyFrom : bkV2, to = out ? bkV2 : bkV3;
+    bkUp(vic, bkV1); w.position.copy(from).lerp(to, k).addScaledVector(bkV1, Math.sin(Math.PI * k) * (out ? .3 : .45));
+    w.quaternion.copy(atk.group.quaternion); w.rotateX(-t * 24); w.rotateZ(Math.sin(t * 9) * .5);
+  }
+}
+function bkFeathers(vic) {
+  const P = bkPool(); bkHeadW(vic, bkV2, .15); bkUp(vic, bkV1);
+  P.feathers.forEach((f, i) => {
+    f.up = f.up || new THREE.Vector3(); f.side = f.side || new THREE.Vector3();
+    f.up.copy(bkV1); f.side.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).cross(bkV1).normalize();
+    f.sp.position.copy(bkV2); f.v.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize().multiplyScalar(.6 + Math.random() * .9).addScaledVector(bkV1, .55);
+    f.max = f.life = 1.6 + Math.random() * .9; f.ph = i * 1.7; f.sp.visible = true; const s = state === 'home' ? 1.15 : 1; f.sp.scale.set(.075 * s, .15 * s, 1);
+  });
+}
+
+// --- Ovozlar
+function bkNoise(ctx, t, len, type, f, f2, vol) {
+  if (!BONK.nb) BONK.nb = noiseBuf(ctx, false);
+  const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = BONK.nb; fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + len);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  s.connect(fl); fl.connect(g); g.connect(ctx.destination); s.start(t, Math.random(), len + .05);
+}
+function bkWhoosh() { const ctx = audio(); if (ctx) bkNoise(ctx, ctx.currentTime, .2, 'bandpass', 500, 2600, .22); }
+function bkImpactSnd(kind) {
+  const ctx = audio(); if (!ctx) return; const t = ctx.currentTime, d = ctx.destination;
+  if (kind === 'yostiq') { bkNoise(ctx, t, .3, 'lowpass', 700, 150, .55); tone(ctx, d, 140, t, .2, .12, 70); }
+  else if (kind === 'tapochka') { bkNoise(ctx, t, .09, 'highpass', 1500, 0, .6); tone(ctx, d, 420, t, .06, .06, 200); }
+  else { tone(ctx, d, 1400, t, .09, .1, 2300); tone(ctx, d, 1600, t + .1, .1, .1, 2600); bkNoise(ctx, t, .07, 'bandpass', 900, 0, .35); tone(ctx, d, 260, t + .05, .55, .09, 95); }
+  for (let i = 0; i < 6; i++) tone(ctx, d, 3100 + (i % 2) * 500, t + .45 + i * .16, .07, .03, 3900); // qushchalar «tvit-tvit»
+}
+function bkHappySnd() { const ctx = audio(); if (!ctx) return; const t = ctx.currentTime + .02; [660, 880, 1100, 1320].forEach((f, i) => tone(ctx, ctx.destination, f, t + i * .09, .3, .05)); }
+
+// --- Boshlash
+const bonkBan = $('#bonkBan');
+function bkNear() {
+  if (state === 'home') return !!(IN.av && IN.mav && IN.m && NET.rem && NET.rem.b === IN.bld && Math.hypot(IN.m.x - IN.x, IN.m.z - IN.z) < 3.2);
+  return state === 'play' && !!(me.av && mate.av && !mate.inB && me.pos.angleTo(mate.pos) < 20 * D2R);
+}
+const canBonk = () => !!(me.cfg && me.cfg.role === 'ayol') && !BONK.cur && !LOVE.cur && canLove();
+function bonkGo(kind) {
+  hideSheet(loveEl);
+  if (!BK[kind] || kind === 'uzr' || !me.cfg || me.cfg.role !== 'ayol' || BONK.cur) return;
+  if (!canBonk()) { toast('Sherigingiz yonida turing: u ham saytda bo‘lishi kerak.'); return; }
+  const id = Math.random().toString(36).slice(2, 10);
+  bonkStart({ id, from: NET.uid, kind });
+  NET.D.set(pref('bonk'), { id, from: NET.uid, kind, t: NET.D.serverTimestamp() }).catch(() => {});
+}
+function bonkSorry() {
+  bkBanHide();
+  if (BONK.cur) { toast('Bir soniya…'); return; }
+  if (!NET.on || !NET.mateOn || !bkNear()) { toast('Uzr so‘rash uchun ' + mateName() + ' yoniga boring.'); return; }
+  const id = Math.random().toString(36).slice(2, 10);
+  bonkStart({ id, from: NET.uid, kind: 'uzr' });
+  NET.D.set(pref('bonk'), { id, from: NET.uid, kind: 'uzr', t: NET.D.serverTimestamp() }).catch(() => {});
+}
+function onBonk(v) {
+  if (!v || !v.id || v.id === BONK.last || v.from === NET.uid || !BK[v.kind]) return;
+  BONK.last = v.id;
+  if (typeof v.t === 'number' && nyNow() - v.t > 8000) return; // eskisi
+  if (state !== 'play' && state !== 'home') return;
+  bonkStart(v);
+}
+function bonkStart(v) {
+  BONK.last = v.id;
+  if (BONK.cur) bonkEnd();
+  const iHit = v.from === NET.uid, kind = v.kind, K = BK[kind];
+  if (!bkNear()) { if (!iHit) toast(kind === 'uzr' ? mateName() + ' uzr so‘radi 🥺' : mateName() + ' ' + K.ban + '! 😄'); return; }
+  if (LOVE.cur) loveStop();
+  if (me.sitting) standUp(); if (IN.sit != null) standIn(); if (me.riding) rideStop(true, true);
+  Object.assign(BONK, { cur: v.id, kind, t: 0, iHit, place: state, dashMe: false, fly: 0, shake: 0 });
+  if (kind !== 'uzr') {
+    const atkMe = iHit;
+    if (state === 'home') {
+      const a = atkMe ? { x: IN.x, z: IN.z } : IN.m, b = atkMe ? IN.m : { x: IN.x, z: IN.z };
+      // xonani old tomondan ko'ramiz: qiz yigitning yon tomoniga keladi, shunda ikkalasi ham ko'rinadi
+      const L = Math.hypot(a.x - b.x, a.z - b.z), sg = Math.sign(a.x - b.x) || 1;
+      BONK.gapU = kind === 'tapochka' ? Math.max(1, Math.min(1.9, L)) : K.gap * 10;
+      const side = [sg, -sg].find((k) => !inBlocked(b.x + k * BONK.gapU, b.z));
+      if (side) { BONK.dx = side; BONK.dz = 0; } else { BONK.dx = 0; BONK.dz = 1; }
+    } else {
+      const A = atkMe ? me : mate, V = atkMe ? mate : me;
+      BONK.dir = tangentOf(new THREE.Vector3(), V.pos, lv1.copy(A.pos).sub(V.pos));
+      if (A.pos.distanceTo(V.pos) < .005) tangentOf(BONK.dir, V.pos, V.fwd);
+      BONK.gap = kind === 'tapochka' ? Math.max(.1, Math.min(.19, A.pos.angleTo(V.pos))) : K.gap;
+    }
+    const atk = bkAv(true); if (atk) { BONK.weapon = bonkWeapon(kind); bkHold(atk, BONK.weapon); }
+  }
+  if (state === 'play') { if (camMode !== 'follow') setFollow(); BONK.prevDist = FC.dist; FC.dist = Math.min(FC.dist, 4.8); }
+  try { if (!iHit && kind !== 'uzr') navigator.vibrate && navigator.vibrate(20); } catch (e) { /* bo'sh */ }
+}
+function bonkEnd() {
+  if (!BONK.cur) return;
+  BONK.cur = null; BONK.fly = 0; BONK.dashMe = false; IN.fw = false;
+  if (BONK.weapon && BONK.weapon.parent) BONK.weapon.parent.remove(BONK.weapon); BONK.weapon = null;
+  for (const av of [me.av, mate.av, IN.av, IN.mav]) if (av) { armsZ(av); av.legs.forEach((l) => { l.rotation.x = 0; }); }
+  for (const av of [IN.av, IN.mav]) if (av) av.group.scale.setScalar(1);
+  if (BONK.prevDist) { FC.dist = BONK.prevDist; BONK.prevDist = 0; }
+  const P = BFX.w, Q = BFX.h; [P, Q].forEach((X) => { if (X) [...X.stars, X.comic, X.ex].forEach((s) => { s.visible = false; }); });
+}
+function bkBanShow(kind) {
+  const p = $('#bonkT'); p.textContent = ''; const b = document.createElement('b'); b.textContent = mateName(); p.append(b, ' ' + BK[kind].ban + '! 😄');
+  const id = BONK.cur; bonkBan.dataset.id = id || ''; bonkBan.classList.add('on'); bonkBan.setAttribute('aria-hidden', 'false');
+  setTimeout(() => { if (bonkBan.dataset.id === id) bkBanHide(); }, 11000);
+}
+function bkBanHide() { bonkBan.classList.remove('on'); bonkBan.setAttribute('aria-hidden', 'true'); bonkBan.dataset.id = ''; }
+$('#bonkSorry').addEventListener('click', bonkSorry);
+$('#bonkOk').addEventListener('click', bkBanHide);
+
+// --- Har kadr: joylashuv
+function bonkWorldMe(dt) { // sayyorada men
+  BONK.dashMe = false;
+  if (BONK.kind === 'uzr') { tangentOf(me.fwd, me.pos, lv1.copy(mate.pos).sub(me.pos)); return; }
+  if (!BONK.iHit) return;
+  slide(lv2, mate.pos, tangentOf(lv3, mate.pos, BONK.dir), BONK.gap);
+  const d = me.pos.angleTo(lv2); if (d > .002) { me.pos.lerp(lv2, 1 - Math.exp(-dt * 9)).normalize(); BONK.dashMe = d > .01; }
+  tangentOf(me.fwd, me.pos, lv1.copy(mate.pos).sub(me.pos));
+}
+function bonkWorldMate(dt) { // sayyorada sherigim (o'z ekranimda kechikishsiz)
+  if (BONK.kind === 'uzr') { tangentOf(mate.fwd, mate.pos, lv1.copy(me.pos).sub(mate.pos)); return; }
+  if (BONK.iHit) return;
+  slide(lv2, me.pos, tangentOf(lv3, me.pos, BONK.dir), BONK.gap);
+  if (mate.pos.angleTo(lv2) > .002) mate.pos.lerp(lv2, 1 - Math.exp(-dt * 9)).normalize();
+  tangentOf(mate.fwd, mate.pos, lv1.copy(me.pos).sub(mate.pos));
+}
+function bonkInMe(dt) { // bino ichida men
+  IN.fw = false; if (!IN.m) return;
+  const m = IN.m;
+  if (BONK.kind !== 'uzr' && BONK.iHit) {
+    const tx = m.x + BONK.dx * BONK.gapU, tz = m.z + BONK.dz * BONK.gapU, d = Math.hypot(tx - IN.x, tz - IN.z), k = 1 - Math.exp(-dt * 9);
+    if (d > .02) { IN.x += (tx - IN.x) * k; IN.z += (tz - IN.z) * k; IN.fw = d > .1; }
+  }
+  if (BONK.kind === 'uzr' || BONK.iHit) IN.yaw = Math.atan2(m.x - IN.x, m.z - IN.z);
+}
+function bonkInMate(m, dt) { // bino ichida sherigim
+  if (!BONK.cur || state !== 'home') return;
+  if (BONK.kind !== 'uzr' && !BONK.iHit) {
+    const k = 1 - Math.exp(-dt * 9); m.x += (IN.x + BONK.dx * BONK.gapU - m.x) * k; m.z += (IN.z + BONK.dz * BONK.gapU - m.z) * k;
+  }
+  if (BONK.kind === 'uzr' || !BONK.iHit) m.yaw = Math.atan2(IN.x - m.x, IN.z - m.z);
+}
+
+// --- Pozalar
+function bkArm(t, K, slip) { // o'ng qo'lning burchagi (x o'qi atrofida): ko'tarish → titrash → urish → qaytish
+  const h = K.hit;
+  if (slip) {
+    const rel = h - .32;
+    if (t < rel - .12) return K.up * sstep(0, rel - .12, t);
+    if (t < rel) return K.up + Math.sin(t * 40) * .06;
+    if (t < rel + .1) return K.up + (K.end - K.up) * sstep(rel, rel + .1, t);
+    if (t < h + .5) return K.end;
+    return K.end * (1 - sstep(h + .5, h + 1.05, t));
+  }
+  if (t < h - .32) return K.up * sstep(0, h - .32, t);
+  if (t < h - .1) return K.up + Math.sin(t * 40) * .07;
+  if (t < h) { const u = (t - h + .1) / .1; return K.up + (K.end - K.up) * u * u; }
+  const u = t - h;
+  if (u < .4) return K.end + Math.sin(u * 20) * .25 * Math.exp(-u * 7);
+  return K.end * (1 - sstep(.4, .95, u));
+}
+function bkLift(av, y) { if (state === 'home') av.group.position.y += y; else av.group.position.addScaledVector(bkV1.copy(av.group.position).normalize(), y * .9); }
+function bonkPose(av, from) {
+  if (!av || !BONK.cur) return;
+  const W = av.hip < .4, z0 = W ? .3 : .16, t = BONK.t, kind = BONK.kind, b = bkBase();
+  if (kind === 'uzr') {
+    const D = BK.uzr.dur, k = sstep(0, .45, t) * (1 - sstep(D - .5, D, t));
+    if (from) { // tiz cho'kadi, qo'llarini yig'ib kechirim so'raydi, ko'zlari mo'ltillaydi
+      av.legs[0].rotation.x = -1.45 * k; av.legs[1].rotation.x = .3 * k; bkLift(av, -.2 * k);
+      av.group.rotateX(.16 * k + Math.sin(T * 3) * .03 * k);
+      av.arms.forEach((a, i) => { a.rotation.x = -1.25 * k; a.rotation.z = (i ? 1 : -1) * (z0 * (1 - k) - .32 * k); });
+      if (k > .5) for (const e of av.eyes) e.scale.y = 1.3;
+    } else { // avval qo'l qovushtirib arazlaydi, keyin kechiradi va sakraydi
+      const cr = sstep(.2, .6, t) * (1 - sstep(1.75, 2.05, t));
+      av.arms.forEach((a, i) => { a.rotation.x = -1.0 * cr; a.rotation.z = (i ? 1 : -1) * (z0 + .55 * cr * -1 + .0); });
+      av.group.rotateY(.45 * cr); av.group.rotateZ(.06 * cr);
+      if (t > 2.05 && t < 3.1) { const h = Math.abs(Math.sin((t - 2.05) * Math.PI * 2.4)); bkLift(av, .09 * h); av.arms.forEach((a, i) => { a.rotation.z = (i ? 1 : -1) * (z0 + .9 * h); }); for (const e of av.eyes) e.scale.y = .14; }
+    }
+    return;
+  }
+  const K = BK[kind];
+  if (from) { // uruvchi
+    const th = bkArm(t, K, kind === 'tapochka'), two = kind === 'yostiq';
+    av.arms[0].rotation.x = th;
+    if (two) { av.arms[1].rotation.x = th; av.arms.forEach((a, i) => { a.rotation.z = (i ? 1 : -1) * .08; }); }
+    else { const k = sstep(0, .3, t) * (1 - sstep(K.dur - .4, K.dur, t)); av.arms[1].rotation.x = .3 * k; av.arms[1].rotation.z = z0 + .5 * k; }
+    const wind = sstep(0, K.hit - .3, t) * (1 - sstep(K.hit - .1, K.hit, t)), hit = sstep(K.hit - .1, K.hit, t) * (1 - sstep(K.hit + .1, K.hit + .5, t));
+    av.group.rotateX(-.14 * wind + .2 * hit);
+    const u = t - K.hit; // keyin kulib sakraydi
+    if (u > .5 && u < 1.35) { const h = Math.abs(Math.sin((u - .5) * Math.PI * 2.4)); bkLift(av, .07 * h); av.group.rotateZ(Math.sin(u * 16) * .05); for (const e of av.eyes) e.scale.y = .15; }
+    return;
+  }
+  // urilgan yigit
+  const u = t - K.hit;
+  if (u < 0) { if (u > -.42) for (const e of av.eyes) e.scale.y = 1.45; return; }
+  const sy = 1 - K.sq * Math.exp(-u * 5.5) * Math.cos(u * 18), sx = 1 + (1 - sy) * .55;
+  av.group.scale.set(b * sx, b * sy, b * sx);
+  if (kind === 'yostiq') av.group.rotateX(-.32 * Math.exp(-u * 3));
+  else if (kind === 'tapochka') av.group.rotateX(-.42 * Math.exp(-u * 7));
+  else av.group.rotateY(Math.PI * 2 * sstep(.05, .9, u));
+  const dz = sstep(.25, .6, u) * (1 - sstep(K.dur - K.hit - .45, K.dur - K.hit, u)); // dovdirab chayqaladi
+  av.group.rotateZ(Math.sin(T * 7.5) * .14 * dz); av.group.rotateX(Math.cos(T * 7.5) * .06 * dz);
+  const fl = Math.exp(-u * 3.5); av.arms.forEach((a, i) => { a.rotation.z = (i ? 1 : -1) * (z0 + 1.1 * fl); a.rotation.x = -.4 * fl; });
+  for (const e of av.eyes) e.scale.y = u < .5 ? .1 : u < 1.9 ? .55 + .3 * Math.sin(T * 13) : e.scale.y;
+}
+
+// --- Vaqt chizig'i
+function bonkTick(dt) {
+  bkFxTick(dt);
+  if (!BONK.cur) return;
+  if (state !== BONK.place) { bonkEnd(); return; }
+  const K = BK[BONK.kind], prev = BONK.t; BONK.t += dt; const t = BONK.t, at = (x) => prev < x && t >= x;
+  if (BONK.kind === 'uzr') {
+    if (at(.9)) { spawnHeart(); if (!BONK.iHit) toast(mateName() + ' tiz cho‘kib uzr so‘radi 🥺'); }
+    if (t > .9 && t < 3.3 && Math.floor(prev / .4) !== Math.floor(t / .4)) spawnHeart();
+    if (at(2.05)) { for (let i = 0; i < 3; i++) spawnHeart(); bkHappySnd(); if (BONK.iHit) toast(mateName() + ' kechirdi 💕'); }
+    if (t >= K.dur) bonkEnd();
+    return;
+  }
+  const slip = BONK.kind === 'tapochka', vic = bkAv(false), atk = bkAv(true);
+  if (at(slip ? K.hit - .32 : K.hit - .1)) {
+    bkWhoosh();
+    if (slip && BONK.weapon && atk) { // tapochka qo'ldan uchadi
+      const w = BONK.weapon, par = state === 'home' ? homeScene : planet;
+      atk.arms[0].updateMatrixWorld(true); atk.arms[0].localToWorld(BONK.flyFrom.set(0, -.44, .02));
+      par.add(w); w.scale.setScalar(bkBase()); w.position.copy(BONK.flyFrom); BONK.fly = 1;
+    }
+  }
+  if (at(K.hit)) { // TAQ!
+    bkImpactSnd(BONK.kind); BONK.shake = .35;
+    const P = bkPool(); P.comic.material.map = bkComicTex(K.txt); P.comic.material.needsUpdate = true;
+    if (BONK.kind === 'yostiq' && vic) bkFeathers(vic);
+    if (slip) BONK.fly = 2;
+    if (!BONK.iHit) { try { navigator.vibrate && navigator.vibrate([60, 40, 90]); } catch (e) { /* bo'sh */ } }
+  }
+  if (slip && at(K.hit + .45) && BONK.weapon && atk) { BONK.fly = 0; bkHold(atk, BONK.weapon); } // ushlab oldi
+  if (at(K.hit + .7)) {
+    if (BONK.iHit) toast(BONK.kind === 'yostiq' ? 'Puf! Yostiq ' + mateName() + 'ning boshiga tushdi 😄' : slip ? 'Shap! Tapochka nishonga tegdi va qo‘lingizga qaytdi 😄' : 'Taq! ' + mateName() + 'ning boshida yulduzchalar aylanyapti 😄');
+    else bkBanShow(BONK.kind);
+  }
+  if (t >= K.dur) bonkEnd();
+}
+
 /* ---------------------------- Animatsiya ---------------------------- */
 const clock = new THREE.Clock();
 let T = 0, nextShoot = 1.5;
@@ -5626,12 +6004,16 @@ function frameInner() {
     }
   }
   if (LOVE.cur && state === 'play') { const lr = loveWorldMe(dt, mdir, mmag); mdir = lr[0]; mmag = lr[1]; }
-  stepActor(me, dt, mdir, mmag, LOVE.follow);
+  if (BONK.cur && state === 'play') { mdir = null; mmag = 0; bonkWorldMe(dt); }
+  stepActor(me, dt, mdir, mmag, LOVE.follow || BONK.dashMe);
   const mw = NET.on ? netMate(dt) : null;
   if (LOVE.cur && state === 'play' && mate.av && !mate.inB) loveWorldMate(dt);
+  if (BONK.cur && state === 'play' && mate.av && !mate.inB) bonkWorldMate(dt);
   stepActor(mate, dt, null, 0, mw === 1);
   loveTick(dt);
   if (LOVE.cur && state === 'play') { lovePoseAv(me.av, true); lovePoseAv(mate.av, false); }
+  if (BONK.cur && state === 'play') { bonkPose(me.av, BONK.iHit); bonkPose(mate.av, !BONK.iHit); }
+  bonkTick(dt);
   if (NET.on && (state === 'play' || state === 'home')) netSend();
   updTag(tagMe, me); updTag(tagMate, mate); updBubble(); updPrompt();
   padEl.classList.toggle('on', (state === 'play' || state === 'home') && !openSheet && !gcOpen() && !YT.open);

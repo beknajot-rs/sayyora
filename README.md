@@ -60,3 +60,10 @@ O‘yinlar klubida «Sherigim bilan (onlayn)» tanlanadi va o‘yin bosiladi. Sh
 - Archa → «Sovg‘alar»: bir-biringizga tilak yozib, archa ostiga qo‘yasiz (har biringiz 3 tagacha). Sovg‘a faqat 1-yanvar, 00:00 dan keyin ochiladi
 - Archa → «Mushak otish»: osmonga salyut (yurakli mushaklar ham bor), sherigingizda ham bir vaqtda ko‘rinadi; «Kuy chalish» — Jingle Bells
 - Sozlamalar → «Yangi yil bezaklari» orqali o‘chirib qo‘ysa bo‘ladi
+
+## Erkalab urish (faqat qiz bola uchun)
+
+- «Sherigim bilan» → «Erkalab urish»: yostiq, tapochka yoki o‘yinchoq bolg‘a. So‘ramasdan, kutilmaganda — faqat hazil
+- Qiz yugurib keladi, qo‘lini ko‘taradi va urgan payti «PUF!», «SHAP!» yoki «TAQ!» yozuvi chiqadi. Yigit yassilanadi, boshida yulduzchalar aylanadi; yostiqdan patlar uchadi, tapochka bumerangdek qaytib keladi, bolg‘adan keyin yigit aylanib ketadi
+- Ovozlar, telefon titrashi va ekranning silkinishi bor; sayyorada ham, binolar ichida ham ishlaydi, ikkala telefonda bir vaqtda ko‘rinadi
+- Yigitga «Uzr so‘rash» tugmasi chiqadi: u tiz cho‘kib kechirim so‘raydi, qiz avval arazlaydi, keyin kechirib sakraydi, yuraklar uchadi
