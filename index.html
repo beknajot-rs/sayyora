@@ -2423,6 +2423,11 @@ async function enterAs(u, em) {
   if (saved) { applyMyCfg(saved); startIntro(); } else openWardrobe('gate');
 }
 // Kirish oynasi
+let autoIn = false;
+function tryAutoIn() { // sahifa tayyor bo'lgach va saqlangan kirish bo'lsa
+  const u = NET.pending; if (!u || autoIn || state !== 'gate' || demoGo.disabled) return;
+  autoIn = true; demoGo.textContent = 'Kirilmoqda: ' + nameOf(u.email) + '…'; demoGo.click();
+}
 function syncAuth() { if (FB) goBtn.textContent = 'Sayyoraga uchish'; }
 if (FB) {
   const nt = $('#note'); nt.hidden = false;
@@ -2432,6 +2437,8 @@ if (FB) {
     NET.pending = u || null;
     if (state !== 'gate') return;
     demoGo.hidden = !u; if (u) demoGo.textContent = 'Davom etish: ' + nameOf(u.email);
+    // Oldin kirilgan bo'lsa, login-parol so'ralmaydi: sayyoraga o'zi kiradi (faqat bir marta urinadi)
+    tryAutoIn();
   })).catch(() => { errEl.textContent = 'Internet aloqasini tekshiring.'; });
 }
 const demoGo = $('#demoGo');
@@ -6339,7 +6346,7 @@ try { renderer.compile(scene, camera); homeView(); renderer.compile(homeScene, h
 planet.visible = false;
 renderer.setAnimationLoop(frame);
 
-goBtn.disabled = false; goBtn.textContent = 'Sayyoraga uchish'; demoGo.disabled = false;
+goBtn.disabled = false; goBtn.textContent = 'Sayyoraga uchish'; demoGo.disabled = false; tryAutoIn();
 statusEl.textContent = '';
 }
 </script>
