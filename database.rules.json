@@ -13,14 +13,20 @@
       ".read": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid)",
       "chat": {
         "$m": {
-          ".write": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid) && !data.exists()",
-          ".validate": "newData.hasChildren(['from', 'text']) && newData.child('from').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 500"
+          ".write": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid) && (!data.exists() || (newData.exists() && data.child('from').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['from', 'text']) && newData.child('from').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 500 && (!data.exists() || (newData.child('t').val() === data.child('t').val() && newData.child('img').val() === data.child('img').val() && newData.child('aud').val() === data.child('aud').val()))"
         }
       },
       "chatImgs": {
         "$k": {
           ".write": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid) && !data.exists()",
           ".validate": "newData.hasChildren(['d', 'from']) && newData.child('from').val() === auth.uid && newData.child('d').isString() && newData.child('d').val().beginsWith('data:image/') && newData.child('d').val().length < 900000"
+        }
+      },
+      "chatAud": {
+        "$k": {
+          ".write": "auth != null && (root.child('members/a').val() === auth.uid || root.child('members/b').val() === auth.uid) && !data.exists()",
+          ".validate": "newData.hasChildren(['d', 'from']) && newData.child('from').val() === auth.uid && newData.child('d').isString() && newData.child('d').val().beginsWith('data:audio/') && newData.child('d').val().length < 3000000"
         }
       },
       "letters": {

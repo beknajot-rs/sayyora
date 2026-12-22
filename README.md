@@ -67,3 +67,10 @@ O‘yinlar klubida «Sherigim bilan (onlayn)» tanlanadi va o‘yin bosiladi. Sh
 - Qiz yugurib keladi, qo‘lini ko‘taradi va urgan payti «PUF!», «SHAP!» yoki «TAQ!» yozuvi chiqadi. Yigit yassilanadi, boshida yulduzchalar aylanadi; yostiqdan patlar uchadi, tapochka bumerangdek qaytib keladi, bolg‘adan keyin yigit aylanib ketadi
 - Ovozlar, telefon titrashi va ekranning silkinishi bor; sayyorada ham, binolar ichida ham ishlaydi, ikkala telefonda bir vaqtda ko‘rinadi
 - Yigitga «Uzr so‘rash» tugmasi chiqadi: u qo‘llarini oldida yig‘ib, ozgina egilib kechirim so‘raydi, qiz avval arazlaydi, keyin kechirib sakraydi, yuraklar uchadi
+
+## Yozishma: tahrirlash va ovozli xabar
+
+- Xabarni bossangiz menyu chiqadi: o‘z xabaringizni «Tahrirlash» (rasm izohini ham), har qanday matnni «Nusxa olish». Tahrirlangan xabarda «tahrirlandi» yozuvi turadi, sherigingizda ham darhol yangilanadi. O‘chirish avvalgidek yo‘q
+- Maydon bo‘sh bo‘lsa, yuborish tugmasi o‘rnida mikrofon turadi: bosing, gapiring (2 daqiqagacha), keyin yuboring yoki savatcha bilan bekor qiling. Yozayotganda sherigingiz «yozmoqda…» ni ko‘radi
+- Ovozli xabarda to‘lqin chizig‘i, davomiyligi va eshitilmaganlik belgisi bor; to‘lqinning istalgan joyini bossangiz, o‘sha yerdan chaladi
+- Firebase qoidalari (`database.rules.json`): xabarni faqat muallifi tahrirlay oladi, vaqti, rasmi va ovozi o‘zgarmaydi; ovozlar `chatAud` ga bir marta yoziladi

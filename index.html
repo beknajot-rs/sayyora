@@ -592,6 +592,44 @@ body.inside .pad{bottom:calc(env(safe-area-inset-bottom) + 52px)}
 .chatin .rb svg{width:22px;height:22px}
 .chatin .rb.send{background:var(--rose);color:#2b0f1b}
 .chatin .rb:disabled{opacity:.5;cursor:wait}
+.chatin .rb.mic{background:var(--rose);color:#2b0f1b}
+.chatin.typed>.rb.mic,.chatin:not(.typed)>.rb.send{display:none}
+.chatin.rec>*:not(.recbar){display:none}
+.chatin:not(.rec) .recbar{display:none}
+.recbar{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.recbar .rb.del{background:rgba(255,77,109,.16);color:#ff8fa3}
+.recmid{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:23px;background:rgba(255,255,255,.07)}
+.recdot{flex:none;width:10px;height:10px;border-radius:50%;background:#ff4d6d;animation:recb .9s ease-in-out infinite alternate}
+@keyframes recb{to{opacity:.2}}
+#recT{flex:none;min-width:36px;font-weight:700;font-variant-numeric:tabular-nums}
+.recwave{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:2px;height:28px;overflow:hidden}
+.recwave i{flex:none;width:3px;min-height:3px;border-radius:2px;background:var(--rose);transition:height .08s}
+.edbar{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-top:1px solid var(--line);background:rgba(255,143,163,.08)}
+.edbar[hidden]{display:none}
+.edbar>svg{flex:none;width:20px;height:20px;color:var(--rose)}
+.edbar div{flex:1;min-width:0}
+.edbar b{display:block;font-size:13px;color:var(--rose)}
+.edbar span{display:block;font-size:13.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edbar .sx{flex:none;width:38px;height:38px}
+.msgb{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.msgb.sel{box-shadow:0 0 0 2px rgba(255,143,163,.7)}
+.msgb .mt .ed{font-style:italic;margin-right:2px}
+.msgmenu{position:fixed;z-index:60;min-width:180px;padding:6px;border-radius:16px;border:1px solid var(--line);background:#2c2650;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.msgmenu button{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:11px;background:none;color:inherit;font:700 15px/1 Nunito,sans-serif;cursor:pointer;text-align:left}
+.msgmenu button:hover,.msgmenu button:focus-visible{background:rgba(255,255,255,.09);outline:none}
+.msgmenu svg{flex:none;width:19px;height:19px;color:var(--rose)}
+.msgb.au{width:min(270px,72vw);padding-top:8px}
+.aud{display:flex;align-items:center;gap:9px}
+.aplay{flex:none;width:42px;height:42px;padding:0;border-radius:50%;border:0;display:grid;place-items:center;background:var(--rose);color:#2b0f1b;cursor:pointer}
+.msgb.me .aplay{background:#ffd9e2;color:#5b2d50}
+.aplay svg{width:19px;height:19px}
+.aplay.ld svg{animation:aspin .8s linear infinite}
+@keyframes aspin{to{transform:rotate(360deg)}}
+.awave{flex:1;min-width:0;display:flex;align-items:center;gap:2px;height:32px;cursor:pointer}
+.awave i{flex:1;max-width:4px;min-height:3px;border-radius:2px;background:rgba(255,255,255,.32)}
+.awave i.on{background:#fff}
+.adur{flex:none;min-width:32px;font-size:12px;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums}
+.aud .new{flex:none;width:8px;height:8px;border-radius:50%;background:#7cc4ff}
 .imgview{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 64px) 10px calc(env(safe-area-inset-bottom) + 20px);background:rgba(4,3,14,.95);opacity:0;pointer-events:none;transition:opacity .25s}
 .imgview.on{opacity:1;pointer-events:auto}
 .imgview img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
@@ -625,11 +663,18 @@ textarea.inp.ny{min-height:120px}
   <div class="sbox tall" style="width:min(520px,100%)">
     <div class="shead"><h2 id="chT"><span id="chName">Yozishma</span><span class="chsub" id="chSub" aria-live="polite"></span></h2><button class="sx" data-close aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="sbody chatlist" id="chList" role="log" aria-label="Xabarlar"></div>
+    <div class="edbar" id="edBar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><div><b>Tahrirlash</b><span id="edTx"></span></div><button class="sx" type="button" id="edX" aria-label="Tahrirni bekor qilish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <form class="chatin" id="chForm" novalidate>
       <button type="button" class="rb" id="chAtt" aria-label="Rasm yuborish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 15.5l-4.8-4.6L7 19.5"/></svg></button>
       <input type="file" id="chFile" accept="image/*" hidden>
       <input class="inp" id="chIn" maxlength="500" placeholder="Xabar yozing…" autocomplete="off" aria-label="Xabar">
+      <button class="rb mic" type="button" id="chMic" aria-label="Ovozli xabar yozish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
       <button class="rb send" type="submit" aria-label="Yuborish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+      <div class="recbar" id="recBar">
+        <button type="button" class="rb del" id="recX" aria-label="Bekor qilish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 7V4.5h4V7M6.5 7l1 12.5h9l1-12.5"/></svg></button>
+        <div class="recmid" role="status" aria-label="Ovoz yozilmoqda"><i class="recdot"></i><span id="recT">0:00</span><div class="recwave" id="recWave"></div></div>
+        <button type="button" class="rb send" id="recGo" aria-label="Ovozli xabarni yuborish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+      </div>
     </form>
   </div>
 </div>
@@ -2279,7 +2324,7 @@ const fbPass = (p) => 'bemunora-' + p;
 // Juft bilan bog'lanish holati (Firebase Realtime Database)
 const NET = { on: false, uid: null, mateUid: null, cfgMate: null, D: null, db: null, offs: [], last: 0, lastStr: '', mateOn: false, rem: null,
   chat: [], unread: 0, letters: new Map(), arts: null, books: null, seen: {}, pending: null, bubble: '', bubbleT: 0,
-  readMe: 0, readMate: 0, mateTyping: false, pend: new Set(), imgs: new Map(), imgLoad: new Map() };
+  readMe: 0, readMate: 0, mateTyping: false, pend: new Set(), imgs: new Map(), imgLoad: new Map(), auds: new Map() };
 const pref = (path) => NET.D.ref(NET.db, 'planet/' + path);
 function fbInit() {
   if (!FB) return Promise.resolve(false);
@@ -2477,7 +2522,7 @@ $('#cardX').addEventListener('click', closeCard);
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (imgView.classList.contains('on')) { hideImg(); e.stopPropagation(); return; }
-  if (openSheet === chatEl) { hideSheet(chatEl); e.stopPropagation(); return; }
+  if (openSheet === chatEl) { if (!chatEsc()) hideSheet(chatEl); e.stopPropagation(); return; }
   if (YT.open && !openSheet) { ytClose(); e.stopPropagation(); return; }
   if (gcOpen()) return; if (openSheet) hideSheet(openSheet); else if (state === 'home') exitBuilding(); else if (state === 'ward' && wardFrom === 'play') closeWardrobe(false); else closeCard(); });
 $('#bNight').addEventListener('click', () => setNight(!nightT));
@@ -2695,7 +2740,7 @@ function showSheet(s) { if (openSheet && openSheet !== s) hideSheet(openSheet); 
 function hideSheet(s) {
   s.classList.remove('on'); s.setAttribute('aria-hidden', 'true'); if (openSheet === s) openSheet = null;
   if (s.contains(document.activeElement)) document.activeElement.blur(); // yopilgan oynadagi maydon strelkalarni ushlab qolmasin
-  if (s === chatEl) stopTyping();
+  if (s === chatEl) { stopTyping(); closeMsgMenu(); if (REC.on) recStop(true); stopEdit(); }
   if (s === cookEl) { cancelAnimationFrame(cookRaf); H.cooking = false; }
 }
 document.querySelectorAll('.sheet [data-close]').forEach((b) => b.addEventListener('click', () => hideSheet(b.closest('.sheet'))));
@@ -3803,9 +3848,9 @@ function netStop() {
   gDetach(); hideInvite(); GM.meta = null; GM.inv = '';
   NET.offs.forEach((f) => { try { f(); } catch (e) { /* bo'sh */ } }); NET.offs = [];
   try { NET.D.remove(pref('online/' + NET.uid)); } catch (e) { /* bo'sh */ }
-  stopTyping(); if (openSheet === chatEl) hideSheet(chatEl); hideImg(); loveFinish(); LOVE.ask = null; hideAsk(); ytClose(); YT.remote = null; hideYtAsk(); NY.gifts = new Map(); nyGiftObjs();
+  stopTyping(); if (openSheet === chatEl) hideSheet(chatEl); hideImg(); audHalt(); AUD.id = ''; AUD.bufs.clear(); loveFinish(); LOVE.ask = null; hideAsk(); ytClose(); YT.remote = null; hideYtAsk(); NY.gifts = new Map(); nyGiftObjs();
   Object.assign(NET, { on: false, uid: null, mateUid: null, cfgMate: null, rem: null, mateOn: false, chat: [], unread: 0, letters: new Map(), arts: null, books: null, lastStr: '',
-    readMe: 0, readMate: 0, mateTyping: false, pend: new Set(), imgs: new Map(), imgLoad: new Map() });
+    readMe: 0, readMate: 0, mateTyping: false, pend: new Set(), imgs: new Map(), imgLoad: new Map(), auds: new Map() });
   syncGameChat();
   disposeAvatar(mate.av); mate.av = null; mate.cfg = null; mate.riding = null; mate.sitting = null;
   $('#bChat').hidden = true; $('#hChat').hidden = true; refreshArt();
@@ -4611,8 +4656,9 @@ function syncBadge() {
 function seenSet(k, v) { NET.seen[k] = Math.max(NET.seen[k] || 0, v || 0); lsSet(seenKey(), NET.seen); }
 function chatMsg(id, m) {
   if (!m || typeof m.text !== 'string' || typeof m.from !== 'string') return null;
-  const img = typeof m.img === 'string' ? m.img : '';
-  return { id, from: m.from, text: m.text.slice(0, 500), t: typeof m.t === 'number' ? m.t : Date.now(), img, iw: +m.iw || 4, ih: +m.ih || 3 };
+  const img = typeof m.img === 'string' ? m.img : '', aud = typeof m.aud === 'string' ? m.aud : '';
+  return { id, from: m.from, text: m.text.slice(0, 500), t: typeof m.t === 'number' ? m.t : Date.now(), img, iw: +m.iw || 4, ih: +m.ih || 3,
+    ed: typeof m.ed === 'number' ? m.ed : 0, aud, dur: Math.max(0, Math.min(600, +m.dur || 0)), pk: typeof m.pk === 'string' && /^[0-9]{1,64}$/.test(m.pk) ? m.pk : '' };
 }
 const msgStatus = (m) => (NET.pend.has(m.id) ? 'pend' : m.t <= NET.readMate ? 'read' : 'sent');
 const chatVisible = () => NET.on && openSheet === chatEl && document.visibilityState === 'visible';
@@ -4620,8 +4666,8 @@ function onChat(id, m) {
   const msg = chatMsg(id, m); if (!msg || NET.chat.some((x) => x.id === id)) return;
   NET.chat.push(msg); NET.chat.sort((a, b) => (a.id < b.id ? -1 : 1)); if (NET.chat.length > 3000) NET.chat.shift();
   if (msg.from !== NET.uid && msg.t > NET.readMe && !chatVisible() && Date.now() - msg.t < 120000) {
-    NET.bubble = msg.img ? (msg.text || 'Rasm yubordi') : msg.text; NET.bubbleT = performance.now() + 7000; ping();
-    notify(mateName(), msg.img ? (msg.text ? 'Rasm: ' + msg.text : 'Rasm yubordi') : msg.text, 'chat');
+    NET.bubble = msgPreview(msg, true); NET.bubbleT = performance.now() + 7000; ping();
+    notify(mateName(), msgPreview(msg, true), 'chat');
     showPeek(msg);
   }
   chatChanged();
@@ -4631,7 +4677,7 @@ const peekEl = $('#peek'); let peekTm = 0;
 function showPeek(msg) {
   if (gcOpen() || chatVisible() || (state !== 'play' && state !== 'home')) return;
   if (state === 'play' && tagMate.classList.contains('on')) return; // sherigingiz ustida pufakcha chiqadi
-  $('#peekN').textContent = mateName() + ':'; $('#peekT').textContent = msg.img ? (msg.text ? 'Rasm · ' + msg.text : 'Rasm') : msg.text;
+  $('#peekN').textContent = mateName() + ':'; $('#peekT').textContent = msgPreview(msg);
   peekEl.hidden = false; requestAnimationFrame(() => peekEl.classList.add('on'));
   clearTimeout(peekTm); peekTm = setTimeout(hidePeek, 6000);
 }
@@ -4683,10 +4729,13 @@ function renderChat() {
   let day = '';
   for (const m of NET.chat) {
     const dl = dayLabel(m.t); if (dl !== day) { day = dl; chList.append(el('div', 'chday', dl)); }
-    const mine = m.from === NET.uid, b = el('div', 'msgb' + (mine ? ' me' : '') + (m.img ? ' pic' : ''));
+    const mine = m.from === NET.uid, b = el('div', 'msgb' + (mine ? ' me' : '') + (m.img ? ' pic' : '') + (m.aud ? ' au' : ''));
     if (m.img) b.append(imgBox(m));
+    if (m.aud) b.append(audBox(m));
     if (m.text) b.append(el('span', 'tx', m.text));
     const mt = el('span', 'mt' + (m.img && !m.text ? ' over' : ''), hhmm(m.t));
+    if (m.ed) mt.prepend(el('span', 'ed', 'tahrirlandi'));
+    b.addEventListener('click', (e) => { if (!e.target.closest('.mimg,.aud')) openMsgMenu(m, b); });
     if (mine) {
       const st = msgStatus(m), i = el('i', st);
       i.innerHTML = st === 'pend' ? CLOCK : st === 'read' ? CHK2 : CHK1;
@@ -4696,6 +4745,7 @@ function renderChat() {
     b.append(mt); chList.append(b);
   }
   chList.scrollTop = near || chatJump ? chList.scrollHeight : top; chatJump = false;
+  closeMsgMenu(); audUi();
 }
 function imgBox(m) {
   const b = el('button', 'mimg'); b.type = 'button'; b.setAttribute('aria-label', 'Rasmni kattalashtirish');
@@ -4728,12 +4778,15 @@ function sendMsg(val, extra) {
   const done = () => { NET.pend.delete(r.key); chatChanged(); };
   const body = Object.assign({ from: NET.uid, t: NET.D.serverTimestamp() }, val);
   if (body.img === '') body.img = r.key; // rasm xabar bilan bir xil kalitda saqlanadi
+  if (body.aud === '') body.aud = r.key; // ovoz ham
   const w = extra ? NET.D.update(NET.D.ref(NET.db, 'planet'), Object.assign({ ['chat/' + r.key]: body }, extra(r.key))) : NET.D.set(r, body);
-  w.then(done, () => { NET.chat = NET.chat.filter((m) => m.id !== r.key); done(); toast('Xabar ketmadi: internetni tekshiring.'); });
+  w.then(done, (e) => { NET.chat = NET.chat.filter((m) => m.id !== r.key); done(); toast(noPerm(e) && body.aud ? 'Ovozli xabar hali yoqilmagan: Firebase qoidalari yangilanishi kerak.' : 'Xabar ketmadi: internetni tekshiring.'); });
 }
 $('#chForm').addEventListener('submit', (e) => {
-  e.preventDefault(); const text = chIn.value.trim().slice(0, 500); if (!text || !NET.on) return;
-  chIn.value = ''; sendMsg({ text });
+  e.preventDefault(); const text = chIn.value.trim().slice(0, 500); if (!NET.on) return;
+  if (editId) { saveEdit(text); return; }
+  if (!text) return;
+  chIn.value = ''; syncTyped(); sendMsg({ text });
 });
 // "yozmoqda…": yozayotganda sherigingiz ko'radi, 3 soniya to'xtasangiz o'chadi
 let typOn = false, typTm = 0;
@@ -4752,7 +4805,8 @@ $('#chFile').addEventListener('change', async (e) => {
   if (!/^image\//.test(f.type || 'image/')) { toast('Faqat rasm yuborsa bo‘ladi.'); return; }
   const att = $('#chAtt'); att.disabled = true;
   try {
-    const p = await shrinkImage(f), caption = chIn.value.trim().slice(0, 500); chIn.value = '';
+    if (editId) stopEdit();
+    const p = await shrinkImage(f), caption = chIn.value.trim().slice(0, 500); chIn.value = ''; syncTyped();
     sendMsg({ text: caption, iw: p.w, ih: p.h, img: '' }, (k) => { NET.imgs.set(k, p.d); return { ['chatImgs/' + k]: { d: p.d, from: NET.uid } }; });
   } catch (x) { toast('Rasmni ochib bo‘lmadi. Boshqa rasm tanlang.'); }
   att.disabled = false;
@@ -4773,13 +4827,237 @@ async function shrinkImage(file) {
     return { d, w, h };
   } finally { URL.revokeObjectURL(url); }
 }
+// --- Xabar menyusi: xabarni bossangiz «Tahrirlash» (o'zingiznikida) va «Nusxa olish» chiqadi
+const chForm = $('#chForm'), edBar = $('#edBar'), chSend = chForm.querySelector('.rb.send');
+const ICO_SEND = chSend.innerHTML;
+const ICO_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ICO_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+const ICO_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>';
+const ICO_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+const ICO_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></svg>';
+const ICO_LOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 4a8 8 0 1 0 8 8"/></svg>';
+const noPerm = (e) => /permission/i.test(String(e && (e.code || e.message || e)));
+const fmtDur = (s) => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+// Bildirishnoma, pufakcha va o'yinlar klubi uchun xabarning qisqa ko'rinishi
+function msgPreview(m, long) {
+  if (m.aud) return (long ? 'Ovozli xabar yubordi' : 'Ovozli xabar') + ' (' + fmtDur(m.dur) + ')';
+  if (m.img) return m.text ? 'Rasm · ' + m.text : long ? 'Rasm yubordi' : 'Rasm';
+  return m.text;
+}
+let editId = '', msgMenu = null;
+function syncTyped() { chForm.classList.toggle('typed', !!chIn.value.trim() || !!editId); }
+chIn.addEventListener('input', syncTyped);
+function closeMsgMenu() {
+  if (!msgMenu) return;
+  msgMenu.remove(); msgMenu = null; chList.querySelectorAll('.msgb.sel').forEach((b) => b.classList.remove('sel'));
+}
+function openMsgMenu(m, bub) {
+  closeMsgMenu();
+  const mine = m.from === NET.uid, acts = [];
+  if (mine && !m.aud && !NET.pend.has(m.id)) acts.push([ICO_EDIT, m.img ? 'Izohni tahrirlash' : 'Tahrirlash', () => startEdit(m)]);
+  if (m.text) acts.push([ICO_COPY, 'Nusxa olish', () => copyText(m.text)]);
+  if (!acts.length) return;
+  const mm = el('div', 'msgmenu'); mm.setAttribute('role', 'menu');
+  for (const [ic, lb, fn] of acts) {
+    const b = el('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.innerHTML = ic; b.append(lb);
+    b.addEventListener('click', (e) => { e.stopPropagation(); closeMsgMenu(); fn(); }); mm.append(b);
+  }
+  document.body.append(mm); msgMenu = mm; bub.classList.add('sel');
+  const r = bub.getBoundingClientRect(), w = mm.offsetWidth, h = mm.offsetHeight;
+  let y = r.bottom + 6; if (y + h > innerHeight - 8) y = r.top - h - 6;
+  mm.style.left = Math.max(8, Math.min(innerWidth - w - 8, mine ? r.right - w : r.left)) + 'px'; mm.style.top = Math.max(8, y) + 'px';
+  mm.querySelector('button').focus({ preventScroll: true });
+}
+document.addEventListener('pointerdown', (e) => { if (msgMenu && !msgMenu.contains(e.target)) closeMsgMenu(); }, true);
+chList.addEventListener('scroll', closeMsgMenu, { passive: true });
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); toast('Nusxa olindi.'); }
+  catch (e) { const ta = el('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.append(ta); ta.select(); try { document.execCommand('copy'); toast('Nusxa olindi.'); } catch (x) { toast('Nusxa olib bo‘lmadi.'); } ta.remove(); }
+}
+function startEdit(m) {
+  if (REC.on) return;
+  editId = m.id; $('#edTx').textContent = m.text || 'Rasm'; edBar.hidden = false; chForm.classList.add('editing');
+  chIn.value = m.text; chSend.innerHTML = ICO_OK; chSend.setAttribute('aria-label', 'Saqlash'); syncTyped();
+  chIn.focus(); try { chIn.setSelectionRange(chIn.value.length, chIn.value.length); } catch (e) { /* bo'sh */ }
+}
+function stopEdit() {
+  if (!editId) return;
+  editId = ''; edBar.hidden = true; chForm.classList.remove('editing'); chIn.value = '';
+  chSend.innerHTML = ICO_SEND; chSend.setAttribute('aria-label', 'Yuborish'); syncTyped();
+}
+$('#edX').addEventListener('click', stopEdit);
+function saveEdit(text) {
+  const m = NET.chat.find((x) => x.id === editId); if (!m) { stopEdit(); return; }
+  if (!text && !m.img) { toast('Xabar bo‘sh bo‘lmasin.'); return; }
+  if (text === m.text) { stopEdit(); return; }
+  const id = m.id, old = { text: m.text, ed: m.ed };
+  m.text = text; m.ed = Date.now(); stopEdit(); chatChanged(); // darhol ko'rinadi, keyin bazaga yoziladi
+  NET.D.update(pref('chat/' + id), { text, ed: NET.D.serverTimestamp() })
+    .catch((e) => { Object.assign(m, old); chatChanged(); toast(noPerm(e) ? 'Tahrirlash hali yoqilmagan: Firebase qoidalari yangilanishi kerak.' : 'Tahrirlab bo‘lmadi: internetni tekshiring.'); });
+}
+// Escape: avval menyu, tahrir yoki ovoz yozish bekor bo'ladi
+function chatEsc() {
+  if (msgMenu) { closeMsgMenu(); return true; }
+  if (REC.on) { recStop(true); return true; }
+  if (editId) { stopEdit(); return true; }
+  return false;
+}
+
+// --- Ovozli xabar: mikrofon → yozish (2 daqiqagacha) → yuborish. Telefon qaysi formatda yozsa, o'shanda saqlanadi
+const REC = { on: false, mr: null, stream: null, chunks: [], t0: 0, lv: [], an: null, src: null, raf: 0, cancel: false, mime: '', dur: 0, lastLv: 0, buf: null };
+const recWave = $('#recWave');
+function recMime() {
+  if (!window.MediaRecorder) return null;
+  for (const t of ['audio/webm;codecs=opus', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus']) { // Android: webm/opus, iPhone: mp4/aac
+    try { if (MediaRecorder.isTypeSupported(t)) return t; } catch (e) { /* bo'sh */ }
+  }
+  return '';
+}
+async function recStart() {
+  if (REC.on || !NET.on) return;
+  closeMsgMenu(); if (editId) stopEdit();
+  const mime = recMime();
+  if (mime === null || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Bu brauzer ovoz yozolmaydi.'); return; }
+  const ctx = audio(); // telefonlarda ovoz faqat bosish paytida yoqiladi
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+  catch (e) { toast(e && e.name === 'NotAllowedError' ? 'Mikrofonga ruxsat bering: brauzer sozlamalarida «Mikrofon»ni yoqing.' : 'Mikrofon topilmadi.'); return; }
+  if (openSheet !== chatEl) { stream.getTracks().forEach((t) => t.stop()); return; }
+  const opt = { audioBitsPerSecond: 32000 }; if (mime) opt.mimeType = mime;
+  let mr;
+  try { mr = new MediaRecorder(stream, opt); } catch (e) {
+    try { mr = new MediaRecorder(stream); } catch (x) { stream.getTracks().forEach((t) => t.stop()); toast('Ovoz yozib bo‘lmadi.'); return; }
+  }
+  Object.assign(REC, { on: true, mr, stream, chunks: [], t0: performance.now(), lv: [], cancel: false, mime: mr.mimeType || mime || 'audio/webm', lastLv: 0 });
+  mr.ondataavailable = (e) => { if (e.data && e.data.size) REC.chunks.push(e.data); };
+  mr.onstop = recDone;
+  try { mr.start(250); } catch (e) { stream.getTracks().forEach((t) => t.stop()); REC.on = false; toast('Ovoz yozib bo‘lmadi.'); return; }
+  REC.an = null;
+  if (ctx) { try { REC.src = ctx.createMediaStreamSource(stream); REC.an = ctx.createAnalyser(); REC.an.fftSize = 512; REC.src.connect(REC.an); REC.buf = new Uint8Array(REC.an.fftSize); } catch (e) { REC.an = null; } }
+  chForm.classList.add('rec'); recWave.textContent = ''; for (let i = 0; i < 40; i++) recWave.append(document.createElement('i'));
+  $('#recT').textContent = '0:00';
+  if (!typOn) { typOn = true; NET.D.set(pref('typing/' + NET.uid), true).catch(() => {}); }
+  recTick();
+}
+function recTick() {
+  if (!REC.on) return;
+  const sec = (performance.now() - REC.t0) / 1000, now = performance.now();
+  $('#recT').textContent = fmtDur(Math.floor(sec));
+  if (now - REC.lastLv > 60) {
+    let v = .15 + .1 * Math.random();
+    if (REC.an) { REC.an.getByteTimeDomainData(REC.buf); let s = 0; for (let i = 0; i < REC.buf.length; i++) { const x = (REC.buf[i] - 128) / 128; s += x * x; } v = Math.min(1, Math.sqrt(s / REC.buf.length) * 5); }
+    REC.lastLv = now; REC.lv.push(v);
+    const bars = recWave.children, L = REC.lv.length;
+    for (let i = 0; i < bars.length; i++) { const q = REC.lv[L - bars.length + i]; bars[i].style.height = (q == null ? 3 : 3 + q * 23) + 'px'; }
+  }
+  if (sec >= 120) { recStop(false); toast('2 daqiqa bo‘ldi: xabar yuborildi.'); return; }
+  REC.raf = requestAnimationFrame(recTick);
+}
+function recStop(cancel) {
+  if (!REC.on) return;
+  REC.on = false; REC.cancel = !!cancel; REC.dur = (performance.now() - REC.t0) / 1000;
+  cancelAnimationFrame(REC.raf); chForm.classList.remove('rec'); stopTyping();
+  try { if (REC.mr.state !== 'inactive') REC.mr.stop(); else recDone(); } catch (e) { recDone(); }
+  REC.stream.getTracks().forEach((t) => t.stop());
+  try { if (REC.src) REC.src.disconnect(); } catch (e) { /* bo'sh */ }
+  REC.src = REC.an = null;
+}
+function peaks(lv, n) { // to'lqin chizig'i: 36 ta ustun, har biri 0–9
+  if (!lv.length) return '4'.repeat(n);
+  const out = [], mx = Math.max(.05, ...lv);
+  for (let i = 0; i < n; i++) { let m = 0; const a = Math.floor(i * lv.length / n), b = Math.max(a + 1, Math.floor((i + 1) * lv.length / n)); for (let j = a; j < b && j < lv.length; j++) m = Math.max(m, lv[j]); out.push(Math.max(1, Math.min(9, Math.round(m / mx * 9)))); }
+  return out.join('');
+}
+async function recDone() {
+  const chunks = REC.chunks; REC.chunks = [];
+  if (REC.cancel || !NET.on) return;
+  const dur = REC.dur;
+  if (dur < .7) { toast('Juda qisqa. Mikrofonni bosib, gapiring.'); return; }
+  const blob = new Blob(chunks, { type: REC.mime });
+  if (!blob.size) { toast('Ovoz yozilmadi. Mikrofonni tekshiring.'); return; }
+  if (blob.size > 2.1e6) { toast('Xabar juda katta bo‘lib qoldi. Qisqaroq yozing.'); return; }
+  let d;
+  try { d = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(blob); }); }
+  catch (e) { toast('Ovozli xabarni tayyorlab bo‘lmadi.'); return; }
+  if (typeof d !== 'string' || !d.startsWith('data:audio/')) d = 'data:audio/webm;base64,' + String(d).split(',')[1];
+  const pk = peaks(REC.lv, 36);
+  sendMsg({ text: '', aud: '', dur: Math.round(dur * 10) / 10, pk }, (k) => { NET.auds.set(k, d); heardAdd(k); return { ['chatAud/' + k]: { d, from: NET.uid } }; });
+}
+$('#chMic').addEventListener('click', recStart);
+$('#recX').addEventListener('click', () => recStop(true));
+$('#recGo').addEventListener('click', () => recStop(false));
+
+// --- Eshitish: Web Audio orqali (iPhone'da ham webm/opus ochiladi), istalgan joyiga bosib o'tsa bo'ladi
+const AUD = { id: '', src: null, at: 0, off: 0, dur: 0, raf: 0, bufs: new Map(), loading: '' };
+const heard = new Set(lsGet('sayyora-heard', []) || []);
+function heardAdd(id) { if (heard.has(id)) return; heard.add(id); lsSet('sayyora-heard', [...heard].slice(-500)); }
+async function audBuf(m) {
+  if (AUD.bufs.has(m.id)) return AUD.bufs.get(m.id);
+  let d = NET.auds.get(m.aud);
+  if (!d) { const sn = await NET.D.get(pref('chatAud/' + m.aud + '/d')); d = sn.val(); if (typeof d !== 'string' || !d.startsWith('data:audio/')) throw new Error('topilmadi'); NET.auds.set(m.aud, d); }
+  const bin = atob(d.slice(d.indexOf(',') + 1)), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const ctx = audio();
+  const buf = await new Promise((ok, no) => { try { const p = ctx.decodeAudioData(u8.buffer, ok, no); if (p && p.then) p.then(ok, no); } catch (e) { no(e); } });
+  AUD.bufs.set(m.id, buf); return buf;
+}
+function audSession(on) { try { if (navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'; } catch (e) { /* bo'sh */ } }
+function audHalt() { // hozir chalinayotganini to'xtatadi (joyini eslab qoladi)
+  if (!AUD.src) return;
+  const ctx = audio(), s = AUD.src; AUD.off = Math.min(AUD.dur, ctx.currentTime - AUD.at); AUD.src = null;
+  try { s.onended = null; s.stop(); } catch (e) { /* bo'sh */ }
+  audSession(false);
+}
+async function audToggle(m, frac) {
+  const ctx = audio(); if (!ctx) { toast('Bu brauzerda ovoz chiqmaydi.'); return; }
+  if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) { /* bo'sh */ } }
+  if (AUD.id === m.id && AUD.src && frac == null) { audHalt(); audUi(); return; }
+  if (AUD.id !== m.id) { audHalt(); AUD.off = 0; }
+  AUD.loading = m.id; audUi();
+  let buf;
+  try { buf = await audBuf(m); } catch (e) { if (AUD.loading === m.id) { AUD.loading = ''; audUi(); } toast('Ovozli xabarni ochib bo‘lmadi.'); return; }
+  if (AUD.loading !== m.id) return; // shu orada boshqa xabar bosildi
+  AUD.loading = ''; audHalt();
+  let off = frac != null ? frac * buf.duration : AUD.id === m.id ? AUD.off : 0; if (off >= buf.duration - .05) off = 0;
+  const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination);
+  s.onended = () => { if (AUD.src === s) { AUD.src = null; AUD.off = 0; AUD.id = ''; audSession(false); audUi(); } };
+  audSession(true); s.start(0, off);
+  Object.assign(AUD, { id: m.id, src: s, at: ctx.currentTime - off, off, dur: buf.duration });
+  heardAdd(m.id); audUi(); cancelAnimationFrame(AUD.raf); AUD.raf = requestAnimationFrame(audLoop);
+}
+function audLoop() { if (!AUD.src) return; audUi(); AUD.raf = requestAnimationFrame(audLoop); }
+function audUi() { // chiziladigan ro'yxatdagi barcha ovozli xabarlar holatini yangilaydi
+  const ctx = AC;
+  chList.querySelectorAll('.aud').forEach((box) => {
+    const id = box.dataset.aud, cur = AUD.id === id, play = cur && !!AUD.src, ld = AUD.loading === id, pb = box.querySelector('.aplay');
+    const st = ld ? 'ld' : play ? 'pause' : 'play';
+    if (pb.dataset.st !== st) { pb.dataset.st = st; pb.innerHTML = ld ? ICO_LOAD : play ? ICO_PAUSE : ICO_PLAY; pb.classList.toggle('ld', ld); pb.setAttribute('aria-label', play ? 'To‘xtatish' : 'Eshitish'); }
+    const pos = cur ? (play && ctx ? ctx.currentTime - AUD.at : AUD.off) : 0, dur = cur && AUD.dur ? AUD.dur : +box.dataset.dur || 0;
+    const f = cur && dur ? Math.min(1, pos / dur) : 0, bars = box.querySelector('.awave').children, n = Math.round(f * bars.length);
+    for (let i = 0; i < bars.length; i++) { const on = i < n; if (bars[i].classList.contains('on') !== on) bars[i].classList.toggle('on', on); }
+    const tx = cur && (play || AUD.off > 0) ? fmtDur(Math.floor(pos)) : fmtDur(dur); const du = box.querySelector('.adur'); if (du.textContent !== tx) du.textContent = tx;
+    const nw = box.querySelector('.new'); if (nw && heard.has(id)) nw.remove();
+  });
+}
+function audBox(m) {
+  const box = el('div', 'aud'); box.dataset.aud = m.id; box.dataset.dur = m.dur;
+  const pb = el('button', 'aplay'); pb.type = 'button'; pb.setAttribute('aria-label', 'Eshitish'); pb.innerHTML = ICO_PLAY; pb.dataset.st = 'play';
+  pb.addEventListener('click', (e) => { e.stopPropagation(); audToggle(m); });
+  const wv = el('div', 'awave'); wv.setAttribute('aria-hidden', 'true');
+  for (const c of m.pk || '4'.repeat(36)) { const i = document.createElement('i'); i.style.height = (3 + (+c) * 2.6) + 'px'; wv.append(i); }
+  wv.addEventListener('click', (e) => { e.stopPropagation(); const r = wv.getBoundingClientRect(); audToggle(m, Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))); });
+  box.append(pb, wv, el('span', 'adur', fmtDur(m.dur)));
+  if (m.from !== NET.uid && !heard.has(m.id)) box.append(el('i', 'new'));
+  return box;
+}
+
 // O'yinlar klubida: tepada yozishma tugmasi va oxirgi xabar
 function syncGameChat() {
   const gc = window.GameClub; if (!gc || !gc.chat) return;
   if (!NET.on || !NET.mateUid) { gc.chat(null); return; }
   const m = NET.chat[NET.chat.length - 1], mine = m && m.from === NET.uid;
   gc.chat({ unread: NET.unread, typing: NET.mateTyping, mateName: mateName(), who: m ? (mine ? 'Siz' : mateName()) : '',
-    text: m ? (m.img ? (m.text ? 'Rasm · ' + m.text : 'Rasm') : m.text) : '', st: mine ? msgStatus(m) : '' });
+    text: m ? msgPreview(m) : '', st: mine ? msgStatus(m) : '' });
 }
 function updBubble() {
   const b = $('#bubMate'), show = NET.bubble && performance.now() < NET.bubbleT && tagMate.classList.contains('on');
