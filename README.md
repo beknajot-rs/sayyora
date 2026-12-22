@@ -70,7 +70,7 @@ O‘yinlar klubida «Sherigim bilan (onlayn)» tanlanadi va o‘yin bosiladi. Sh
 
 ## Yozishma: tahrirlash va ovozli xabar
 
-- Xabarni bossangiz menyu chiqadi: o‘z xabaringizni «Tahrirlash» (rasm izohini ham), har qanday matnni «Nusxa olish». Tahrirlangan xabarda «tahrirlandi» yozuvi turadi, sherigingizda ham darhol yangilanadi. O‘chirish avvalgidek yo‘q
+- Xabarni bossangiz (kompyuterda o‘ng tugma yoki xabar yonidagi qalamcha) menyu chiqadi: o‘z xabaringizni «Tahrirlash» (rasm izohini ham), har qanday matnni «Nusxa olish». Tahrirlangan xabarda «tahrirlandi» yozuvi turadi, sherigingizda ham darhol yangilanadi. O‘chirish avvalgidek yo‘q
 - Maydon bo‘sh bo‘lsa, yuborish tugmasi o‘rnida mikrofon turadi: bosing, gapiring (2 daqiqagacha), keyin yuboring yoki savatcha bilan bekor qiling. Yozayotganda sherigingiz «yozmoqda…» ni ko‘radi
 - Ovozli xabarda to‘lqin chizig‘i, davomiyligi va eshitilmaganlik belgisi bor; to‘lqinning istalgan joyini bossangiz, o‘sha yerdan chaladi
 - Firebase qoidalari (`database.rules.json`): xabarni faqat muallifi tahrirlay oladi, vaqti, rasmi va ovozi o‘zgarmaydi; ovozlar `chatAud` ga bir marta yoziladi

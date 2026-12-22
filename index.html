@@ -613,6 +613,14 @@ body.inside .pad{bottom:calc(env(safe-area-inset-bottom) + 52px)}
 .edbar .sx{flex:none;width:38px;height:38px}
 .msgb{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .msgb.sel{box-shadow:0 0 0 2px rgba(255,143,163,.7)}
+.medit{position:absolute;right:calc(100% + 6px);top:50%;width:34px;height:34px;margin-top:-17px;padding:0;border:0;border-radius:50%;display:none;place-items:center;background:rgba(255,255,255,.1);color:var(--rose);cursor:pointer}
+.medit svg{width:17px;height:17px}
+@media (hover:hover){.msgb.me:hover .medit,.medit:focus-visible{display:grid}}
+.chtip{display:flex;align-items:center;gap:10px;padding:9px 10px 9px 16px;border-top:1px solid var(--line);background:rgba(124,196,255,.08);font-size:13.5px;line-height:1.35;color:#cfe8ff}
+.chtip[hidden]{display:none}
+.chtip>svg{flex:none;width:19px;height:19px;color:#7cc4ff}
+.chtip span{flex:1;min-width:0}
+.chtip .sx{flex:none;width:34px;height:34px}
 .msgb .mt .ed{font-style:italic;margin-right:2px}
 .msgmenu{position:fixed;z-index:60;min-width:180px;padding:6px;border-radius:16px;border:1px solid var(--line);background:#2c2650;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 .msgmenu button{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:11px;background:none;color:inherit;font:700 15px/1 Nunito,sans-serif;cursor:pointer;text-align:left}
@@ -663,6 +671,7 @@ textarea.inp.ny{min-height:120px}
   <div class="sbox tall" style="width:min(520px,100%)">
     <div class="shead"><h2 id="chT"><span id="chName">Yozishma</span><span class="chsub" id="chSub" aria-live="polite"></span></h2><button class="sx" data-close aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="sbody chatlist" id="chList" role="log" aria-label="Xabarlar"></div>
+    <div class="chtip" id="chTip" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Yangi: xabaringizni bossangiz, uni <b>tahrirlash</b> yoki nusxa olish mumkin. Mikrofon tugmasi bilan <b>ovozli xabar</b> yuboriladi.</span><button class="sx" type="button" id="chTipX" aria-label="Tushunarli, yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="edbar" id="edBar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><div><b>Tahrirlash</b><span id="edTx"></span></div><button class="sx" type="button" id="edX" aria-label="Tahrirni bekor qilish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <form class="chatin" id="chForm" novalidate>
       <button type="button" class="rb" id="chAtt" aria-label="Rasm yuborish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 15.5l-4.8-4.6L7 19.5"/></svg></button>
@@ -4735,7 +4744,9 @@ function renderChat() {
     if (m.text) b.append(el('span', 'tx', m.text));
     const mt = el('span', 'mt' + (m.img && !m.text ? ' over' : ''), hhmm(m.t));
     if (m.ed) mt.prepend(el('span', 'ed', 'tahrirlandi'));
-    b.addEventListener('click', (e) => { if (!e.target.closest('.mimg,.aud')) openMsgMenu(m, b); });
+    b.addEventListener('click', (e) => { if (!e.target.closest('.mimg,.aud,.medit')) openMsgMenu(m, b); });
+    b.addEventListener('contextmenu', (e) => { if (e.target.closest('.mimg')) return; e.preventDefault(); openMsgMenu(m, b); });
+    if (mine && !m.aud) { const pe = el('button', 'medit'); pe.type = 'button'; pe.setAttribute('aria-label', 'Tahrirlash'); pe.innerHTML = ICO_EDIT; pe.addEventListener('click', (e) => { e.stopPropagation(); if (!NET.pend.has(m.id)) startEdit(m); }); b.append(pe); }
     if (mine) {
       const st = msgStatus(m), i = el('i', st);
       i.innerHTML = st === 'pend' ? CLOCK : st === 'read' ? CHK2 : CHK1;
@@ -4769,7 +4780,7 @@ $('#imgViewX').addEventListener('click', hideImg);
 imgView.addEventListener('click', (e) => { if (e.target === imgView) hideImg(); });
 function openChat() {
   if (!NET.on) return;
-  chatJump = true; showSheet(chatEl); syncChatHead(); renderChat(); chatChanged();
+  chatJump = true; showSheet(chatEl); syncChatHead(); renderChat(); chatChanged(); chTipShow();
   if (!isTouch) setTimeout(() => chIn.focus(), 60);
 }
 $('#bChat').addEventListener('click', () => { if (state === 'play' || state === 'home') openChat(); });
@@ -4852,7 +4863,7 @@ function closeMsgMenu() {
   msgMenu.remove(); msgMenu = null; chList.querySelectorAll('.msgb.sel').forEach((b) => b.classList.remove('sel'));
 }
 function openMsgMenu(m, bub) {
-  closeMsgMenu();
+  closeMsgMenu(); chTipDone();
   const mine = m.from === NET.uid, acts = [];
   if (mine && !m.aud && !NET.pend.has(m.id)) acts.push([ICO_EDIT, m.img ? 'Izohni tahrirlash' : 'Tahrirlash', () => startEdit(m)]);
   if (m.text) acts.push([ICO_COPY, 'Nusxa olish', () => copyText(m.text)]);
@@ -4874,8 +4885,13 @@ async function copyText(t) {
   try { await navigator.clipboard.writeText(t); toast('Nusxa olindi.'); }
   catch (e) { const ta = el('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.append(ta); ta.select(); try { document.execCommand('copy'); toast('Nusxa olindi.'); } catch (x) { toast('Nusxa olib bo‘lmadi.'); } ta.remove(); }
 }
+// Bir martalik maslahat: yangi imkoniyatlarni ko'rsatadi, menyu ochilgach yoki ✕ bosilgach yo'qoladi
+const chTip = $('#chTip');
+function chTipDone() { if (!chTip.hidden || !lsGet('sayyora-chtip', false)) { chTip.hidden = true; lsSet('sayyora-chtip', true); } }
+function chTipShow() { chTip.hidden = !!lsGet('sayyora-chtip', false) || !NET.chat.some((m) => m.from === NET.uid); }
+$('#chTipX').addEventListener('click', chTipDone);
 function startEdit(m) {
-  if (REC.on) return;
+  if (REC.on) return; chTipDone();
   editId = m.id; $('#edTx').textContent = m.text || 'Rasm'; edBar.hidden = false; chForm.classList.add('editing');
   chIn.value = m.text; chSend.innerHTML = ICO_OK; chSend.setAttribute('aria-label', 'Saqlash'); syncTyped();
   chIn.focus(); try { chIn.setSelectionRange(chIn.value.length, chIn.value.length); } catch (e) { /* bo'sh */ }
